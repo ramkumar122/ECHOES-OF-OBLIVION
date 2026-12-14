@@ -136,3 +136,40 @@ func test_disabled_drone_stays_down_after_reload() -> void:
 	again.queue_free()
 	await tree.process_frame
 	gs.new_game()
+
+func test_alert_api() -> void:
+	var l = _make()
+	l.enter_search(P)
+	check(l.state == S.SEARCHING and l.last_known == P, "enter_search goes to Searching at pos")
+	l.alert(P)
+	l.enter_search(Vector3(1, 0, 1))
+	check(l.state == S.SEARCHING and l.last_known == Vector3(1, 0, 1), "enter_search also calms an alerted drone")
+	l.disable()
+	l.enter_search(P)
+	check(l.state == S.DISABLED, "disabled ignores enter_search")
+	var d := _drone()
+	check(not d.is_alerted(), "patrolling drone not alerted")
+	d.enter_search(Vector3(3, 0, 0))
+	check(d.logic.state == S.SEARCHING and not d.is_alerted(), "searching is not alerted")
+	d.take_damage(1.0, null)
+	check(d.is_alerted(), "damaged drone is alerted")
+	d.queue_free()
+	await tree.process_frame
+
+func test_sentry_sweeps_without_moving() -> void:
+	var d := _drone({"stationary": true, "sweep_degrees": 90.0, "sweep_period": 4.0})
+	var home: Vector3 = d.global_position
+	var yaws: Array[float] = []
+	for i in 240:
+		d._physics_process(1.0 / 60.0)
+		yaws.append(d.rotation.y)
+	check(d.global_position.is_equal_approx(home), "sentry does not move")
+	check(yaws.max() > 0.5 and yaws.min() < -0.5 and yaws.max() < deg_to_rad(46.0) and yaws.min() > -deg_to_rad(46.0), "sweeps +-45 degrees")
+	# a target inside the swept cone is detected, one behind is not
+	check(d.logic.sight_gain(6.0, 40.0, false, true) > 0.0 and d.logic.sight_gain(6.0, 120.0, false, true) == 0.0, "cone detects in front only")
+	d.logic.alert(Vector3(0, 0, -5))
+	for i in 30:
+		d._physics_process(1.0 / 60.0)
+	check(d.global_position.is_equal_approx(home) and d.is_alerted(), "alerted sentry stays put")
+	d.queue_free()
+	await tree.process_frame

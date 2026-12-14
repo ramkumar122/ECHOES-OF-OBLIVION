@@ -159,6 +159,96 @@ horizontal_alignment = 1
 vertical_alignment = 2
 autowrap_mode = 3
 
+[node name="Countdown" type="Label" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -100.0
+offset_top = 24.0
+offset_right = 100.0
+offset_bottom = 84.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.3, 1)
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+
+[node name="BossBar" type="VBoxContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 90.0
+offset_right = 300.0
+offset_bottom = 130.0
+grow_horizontal = 2
+
+[node name="BossName" type="Label" parent="Root/BossBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.3, 1)
+horizontal_alignment = 1
+
+[node name="BossHealth" type="ProgressBar" parent="Root/BossBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+theme_override_styles/background = SubResource("bg")
+theme_override_styles/fill = SubResource("fill_hp")
+value = 100.0
+show_percentage = false
+
+[node name="Hint" type="Label" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -350.0
+offset_top = 150.0
+offset_right = 350.0
+offset_bottom = 200.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="SkipPrompt" type="VBoxContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -90.0
+offset_right = -40.0
+offset_bottom = -40.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="Label" type="Label" parent="Root/SkipPrompt"]
+layout_mode = 2
+text = "Hold [E] to skip"
+horizontal_alignment = 2
+
+[node name="SkipBar" type="ProgressBar" parent="Root/SkipPrompt"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+theme_override_styles/background = SubResource("bg")
+theme_override_styles/fill = SubResource("fill")
+show_percentage = false
+
 [node name="Readable" type="PanelContainer" parent="Root"]
 unique_name_in_owner = true
 visible = false

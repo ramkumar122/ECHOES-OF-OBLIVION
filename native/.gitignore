@@ -1,0 +1,5 @@
+bin/
+*.o
+*.os
+.sconsign.dblite
+.scons_cache/

@@ -26,6 +26,7 @@ var health := 0.0
 var max_health := 0.0
 var pistol
 var echo_vision
+var controls_enabled := true
 var _dead := false
 var _target: Node ## current interact/takedown target
 var _prompt := ""
@@ -61,6 +62,17 @@ func _ready() -> void:
 	add_child(layer)
 	_apply_crouch()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+## Cinematics/menus lock input; gravity still applies.
+func set_controls_enabled(on: bool) -> void:
+	controls_enabled = on
+	if not on:
+		_set_prompt("")
+
+## Yaw in radians; the camera pivot is a child, so the camera follows. Safe before _ready.
+func set_facing(yaw: float) -> void:
+	get_node("CameraPivot").rotation.y = yaw
+	get_node("Model").rotation.y = yaw
 
 func is_dead() -> bool:
 	return _dead
@@ -166,7 +178,7 @@ func _apply_echo(on: bool) -> void:
 			n.material_overlay = _highlight_mat if on else null
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _dead:
+	if _dead or not controls_enabled:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_look(event.relative * tuning.mouse_sensitivity)
@@ -202,6 +214,13 @@ func _physics_process(delta: float) -> void:
 		return
 	if global_position.y < tuning.kill_y:
 		_die()
+		return
+	if not controls_enabled:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if not is_on_floor():
+			velocity.y -= tuning.gravity * delta
+		move_and_slide()
 		return
 	pistol.tick(delta)
 	var was_active: bool = echo_vision.active

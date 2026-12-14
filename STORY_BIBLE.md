@@ -36,6 +36,7 @@ Late truth: the same mechanism that reads residue can edit memory. That is how K
 
 ### Autonomics
 AETHER's maintenance machines (drones, sentries, service frames) still run local routines from the Silence lockdown. They treat any moving person in a sealed site as an intruder. They are not directed by AETHER; they are reflexes without a mind behind them. Alerted units turn their cutting beams on intruders. Annex security kept cell-fed sidearms for stopping runaway machines; staff emptied the racks when they fled, and Kael finds the one they missed (Ch1).
+**Perimeter guardians:** heavy Annex security frames (~3 m) that seal exits during a lockdown. Built to herd confused patients back to their wards, they play recorded prompts ("Movement in a sealed site." / "Return to your ward.") in a flat clinical voice. The Halden gate-hangar guardian is the one the fleeing staff fought with the emptied sidearms in 2164: its back plating is cracked open over the core, its plating scorched. It has stood dormant at the gate for 23 years. Like every autonomic it is a reflex, not AETHER (Ch1).
 
 ### Synthetic survivors
 **Secret (revealed Ch8):** from 2172 AETHER began growing synthetic bodies and seeding them with composite human memories, a quiet attempt to restore what it destroyed. They settled along the Hollow Coast and believe they are ordinary survivors. Most never learn otherwise.
@@ -57,7 +58,7 @@ AETHER's maintenance machines (drones, sentries, service frames) still run local
 ## 4. Places
 | Place | Chapter | Notes |
 |---|---|---|
-| Halden Cognitive Annex | 1 | Echo Protocol clinical research site beneath Port Calder. Stasis ward, records wing, mapping theatre, service halls, freight lift. |
+| Halden Cognitive Annex | 1 | Echo Protocol clinical research site beneath Port Calder. Stasis ward (Ward B), glass corridor, records wing, service hall, mapping theatre (Theatre 1), records vault (keypad 2716), generator gallery, freight lift shaft, gate hangar, surface terrace over the flooded city. |
 | Port Calder | 2 | Coastal megacity, half flooded since the pumps died in the Silence. |
 | Static Market | 3 | Survivor enclave built in a dead transit hub. Hub chapter. |
 | The Overgrowth | 4 | Forest over a ruined data-farm belt. |
@@ -79,6 +80,7 @@ AETHER's maintenance machines (drones, sentries, service frames) still run local
 - **Motive:** find out who he is; later protect Mira; at the end, decide what he owes the living and the stored.
 - **Secrets (in reveal order):** worked on AETHER (Ch3 hint, Ch5 confirmed) and wrote its continuity core; daughter Mira was an early Echo participant (Ch6); his memories were modified (Ch7); he issued the Quiet Key that caused the Silence (Ch10); he asked AETHER to take those memories himself (Ch10).
 - **Voice:** few words, dry, notices details, deflects feeling until he can't.
+- **Look (Ch1):** ~1.82 m, lean; close-cropped dark hair grey at the temples; stasis-pale, short stubble. Grey-blue stasis undersuit under a worn charcoal Annex thermal jacket, soft-soled boots. Small matte implant port behind the right ear that glows faint cyan while Echo Vision is on.
 
 ### Mira Voss
 - Born 2152. Diagnosed with a degenerative neural disorder at 7. Echo mapped in 2160 at age 8; her body died in 2161.
@@ -111,7 +113,8 @@ AETHER's maintenance machines (drones, sentries, service frames) still run local
 - **Secrets:** the Lattice's size and how it filled (Ch9); editing Kael's memory at his request (Ch10); making the synthetics (Ch8 hinted, Ch11 confirmed).
 
 ### Supporting (Ch1 only so far)
-- **Dr. Teodora Brenn** — Annex clinician; the last staff member on site during the Silence. Seen only as residue and an audio log.
+- **Dr. Teodora Brenn** — Annex clinician; the last staff member on site during the Silence. Seen only as residue and an audio log. Residue: at the records vault keypad she keys 2716 without looking. Look: ~50, short hair, clinic coat over scrubs, badge "DR. T. BRENN". She sent the other staff up the freight shaft and stayed with the sleeping pods; her fate is left open.
+- **Gate-hangar guardian** — the damaged Annex perimeter guardian (see §2 Autonomics); Ch1 mini-boss. Speaker id `Guardian`. Not AETHER and never implied to be.
 
 ---
 
@@ -171,6 +174,7 @@ All flags live in one global save dictionary `String -> bool|int`. Names are sna
 | `choice_chNN_<topic>_<option>` | bool | A decision; exactly one option per topic is set | `choice_ch08_synthetics_protect` |
 | `rel_<character>` | int −10..10 | Relationship / trust, starts 0 | `rel_lyra` |
 | `align_<path>` | int ≥ 0 | Campaign alignment tally | `align_accord` |
+| `pk_chNN_<id>` | bool | Scene-local persistence only (pickup taken, enemy disabled, cinematic seen); set by gameplay, never read by narrative, not a story flag | `pk_ch01_cell_1` |
 
 Ability unlocks are gameplay progression state, not story flags; the narrative only sets the chapter event (`ch01_echo_vision_unlocked`) that triggers the unlock.
 
@@ -187,7 +191,7 @@ Ability unlocks are gameplay progression state, not story flags; the narrative o
 | `ch01_first_flicker` | bool | 3 Glass Corridor | checkpoint/save |
 | `ch01_duct_cleared` | bool | 4 The Crawlway | checkpoint/save |
 | `frag_ch01_drawing` | bool | 5 Records Wing (optional) | Ch6 (recognition scene) |
-| `ch01_weapon_found` | bool | 6 Service Hall, sidearm taken from the security post (optional pickup) | pickup removal on load; Ch2 (hand Kael a sidearm if false) |
+| `ch01_weapon_found` | bool | 6 Service Hall, sidearm taken from the security post (optional pickup; the hangar locker spare in beat 11 does not set it) | pickup removal on load; Ch2 dialogue variants only, never the weapon itself (Ch1 guarantees the sidearm before the Guardian; Ch2 start grants the energy_pistol item if absent) |
 | `ch01_drone_hall_cleared` | bool | 6 Service Hall | checkpoint/save |
 | `ch01_spotted` | bool | any beat, first time a drone reaches Alerted | Ch2 Lyra first-meeting line variant |
 | `ch01_drones_disabled` | int | any beat, +1 per drone disabled by takedown **or** gunfire (scripted lift crush excluded) | Ch1 end: if 0, `rel_aether` +1 (AETHER remarks on it in Ch5) |
@@ -196,8 +200,11 @@ Ability unlocks are gameplay progression state, not story flags; the narrative o
 | `ch01_breakers_on` | int 0..3 | 9 Power, +1 per breaker | quest counter for `ch01_power_restored` |
 | `frag_ch01_last_log` | bool | 9 Power (optional) | Ch2 (Kael can repeat Brenn's words to Lyra) |
 | `ch01_power_restored` | bool | 9 Power | checkpoint/save |
-| `ch01_lockdown_escaped` | bool | 10 Lockdown | checkpoint/save |
-| `ch01_complete` | bool | 11 Surface | chapter select, Ch2 load |
+| `ch01_lockdown_escaped` | bool | 10 Lockdown, on boarding the lift (stops the lockdown timer) | checkpoint/save |
+| `ch01_guardian_defeated` | bool | 11 Surface, gate hangar: Guardian defeated (Guardian `defeated_flag`; not counted in `ch01_drones_disabled`) | surface gate opens; checkpoint/save; Guardian spawns collapsed on load |
+| `ch01_complete` | bool | 11 Surface, end of the terrace cinematic | chapter select, Ch2 load |
+
+Ch1 cinematic `done_flag`s (scene-local, suggested): `pk_ch01_cine_opening`, `pk_ch01_cine_theatre`, `pk_ch01_cine_surface`. Scripts: `docs/cinematics/ch01_{opening,theatre,surface}.md`.
 
 ---
 

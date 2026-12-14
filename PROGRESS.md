@@ -3,16 +3,15 @@
 Facts only. Owner: game-director (structure, phase status). Every agent appends one dated line to `## Log` per finished task.
 
 ## Current phase
-**Phase 1 — Foundation: DONE** (2026-12-14). Verified by qa-agent QA-2 (headless import, menu and lab runs with zero errors; suite 13/13 exit 0; 1080p graphical benchmark ~141 FPS vsync on, 13 draw calls) and re-run by the main session (13 passed, 0 failed, exit 0) and the director (same result).
-Pending the user: manual feel playtest (TEST_REPORT.md checklist: mouse/controller feel, camera, lighting). Not blocking Phase 2; findings go into the backlog.
-
-**Phase 2 — Gameplay foundation: PLANNED** (2026-12-14, no code yet). Acceptance: in the Ch1 greybox the player can explore, fight enemies, collect items, complete objectives, die, restart from a checkpoint, quit, and reload progress with Continue. Tasks and waves in TASKS.md.
+**Phase 1 — Foundation: DONE** (2026-12-14, QA-2).
+**Phase 2 — Gameplay foundation: DONE** (2026-12-14). QA-3 closed it (suite 61/61, exit 0); main session re-ran 61 passed / 0 failed, exit 0; committed and pushed as f16a4ef. All seven acceptance items (explore, fight, collect, objectives, die, restart from checkpoint, Continue) plus pause and Echo Vision are verified-headless; graphical checks were screenshots + benchmark only. Mouse/controller feel, aim, audio and HUD layout are manual-only, pending the user (TEST_REPORT.md checklist). Chapter 1 is NOT completable yet (stops at the calibration terminal).
+**Phase 3 — Chapter 1 vertical slice: PLANNED** (2026-12-14). Waves and tasks in TASKS.md.
 
 | Phase | Status |
 |---|---|
 | 1 Foundation | Done (manual feel playtest pending the user) |
-| 2 Gameplay foundation | Planned |
-| 3 Chapter 1 vertical slice | Not started |
+| 2 Gameplay foundation | Done (manual feel playtest pending the user) |
+| 3 Chapter 1 vertical slice | Planned |
 | 4 Chapters 2–12 | Not started |
 | 5 Narrative integration + endings | Not started |
 | 6 Visual/audio polish | Not started |
@@ -23,24 +22,32 @@ Pending the user: manual feel playtest (TEST_REPORT.md checklist: mouse/controll
 Phase 1 (qa-confirmed 2026-12-14):
 - ENG-1 project.godot (Forward+ with OpenGL3 fallback, input map, physics layers), PerfOverlay autoload (F3), dir skeleton, ARCHITECTURE.md, README.md.
 - QA-1 headless test runner `tests/run_tests.gd` + `tests/lib/test_case.gd`.
-- GPL-1 main menu (New Game, Continue disabled, Exit), third-person player (walk/run/sprint+stamina/jump with coyote+buffer/crouch), SpringArm camera (mouse + stick), stamina HUD, ch01_lab CSG greybox (room, corridor, crouch duct, 4 crates).
+- GPL-1 main menu, third-person player (walk/run/sprint+stamina/jump with coyote+buffer/crouch), SpringArm camera (mouse + stick), stamina HUD, ch01_lab CSG greybox.
 - ART-1 ch01_lab_env.tscn (AgX, glow, fog, blue key lights, pulsing red lights).
-- CRE-1 STORY_BIBLE.md canon + Ch1 11-beat outline (chapter title later restored to "The Awakening", see Log).
+- CRE-1 STORY_BIBLE.md canon + Ch1 11-beat outline.
 - QA-2 scene/player tests, 1080p benchmark, TEST_REPORT.md, PERFORMANCE.md.
 
+Phase 2 (qa-confirmed 2026-12-14, commit f16a4ef):
+- ENG-2 data contract (ARCHITECTURE.md), `GameState` autoload (flags, inventory, abilities, atomic versioned saves, isolated test saves), `Damage.compute`, input actions fire/reload/interact/echo_vision.
+- ART-2 relit lab/corridor/hall/end room; echo_highlight + echo_vision_screen shaders.
+- GPL-2 player health/death/kill plane, energy pistol (hitscan, mag/reserve/reload, loud), interaction + rear takedown, noise, Echo Vision.
+- GPL-3 maintenance drone AI (7 states, sight/hearing/group alert/beam/takedown, tuning .tres).
+- GPL-4 interactable/door/story-trigger/checkpoints, quest + chapter-text loaders, HUD (health, ammo, objective, prompt, subtitles, readables, death/retry), pause menu, New/Continue, Ch1 greybox extension (hall, end room, navmesh, 2 drones).
+- CRE-2 Ch1 beats revised for the sidearm; ch01_main.json (13 objectives), ch01.json (13 sequences, 8 readables).
+- QA-3 test_flow, test_narrative_data; fixed uncounted gunfire kills, drone respawn after load, flaky navmesh test, save isolation; hall benchmark ~150–168 FPS at 1080p.
+
 ## Environment (inspected 2026-12-14)
-- macOS 27.2.1, Apple M4 (arm64), 16 GB RAM, 32 GB free disk.
+- macOS 27.2.1, Apple M4 (arm64), 16 GB RAM, ~31 GB free disk.
 - GPU: Apple M4 8-core, Metal 4. Display 2560x1440.
-- Godot 4.8.stable.official (6b1d9928d) at /opt/homebrew/bin/godot (Homebrew cask).
-- Apple clang 21, Python 3.14.6, git 2.51.1, cmake, Homebrew.
-- Git repo initialized on branch main, no commits yet (main session commits after each verified round).
+- Godot 4.8.stable.official (6b1d9928d) at /opt/homebrew/bin/godot; export templates 4.8.stable at ~/Library/Application Support/Godot/export_templates/4.8.stable/ (macos.zip, linux_*, windows_*).
+- Blender 5.3.1 at /opt/homebrew/bin/blender (headless Python OK, bpy 5.3.1 / Python 3.13.13).
+- SCons 4.11.1 at /opt/homebrew/bin/scons. Apple clang 21, cmake.
+- Python 3.14.6, ffmpeg (Homebrew, native `vorbis` encoder available; no oggenc/sox).
+- git 2.51.1; repo on main, pushed to origin (github.com/ramkumar122/ECHOES-OF-OBLIVION), last commit f16a4ef.
+- Network: ambientCG, Poly Haven API and kenney.nl reachable (HTTP 200) for CC0 downloads.
 
 ## Blockers
-| Blocker | Impact | Plan |
-|---|---|---|
-| SCons not installed (user declined for now) | No C++ GDExtension build; `native/` deferred | GDScript only. Ask user to install (`brew install scons` or `pip install scons`) when a profiled bottleneck needs native code. |
-| Blender not installed (user declined for now) | No procedural asset pipeline; `tools/asset_generation/` deferred | CSG/primitives greybox; permissive CC0 assets can be sourced later. Must be resolved before Phase 3 art replaces placeholders, or plan uses sourced CC0 assets. |
-| Godot export templates not installed | Cannot export builds | Not needed until Phase 8 (or earlier smoke export). Ask user before installing. |
+None open. Resolved 2026-12-14 with the user's approval: Blender installed (procedural pipeline unblocked), SCons installed (GDExtension unblocked), Godot 4.8 export templates installed (exports unblocked). Not planned before Phase 8 (needs the user): macOS code signing and notarization (Apple Developer account).
 
 ## Log
 - 2026-12-14 game-director: created AGENTS.md, TASKS.md, PROGRESS.md, GAME_DESIGN.md; planned Phase 1.
@@ -58,3 +65,11 @@ Phase 1 (qa-confirmed 2026-12-14):
 - 2026-12-14 creative-agent CRE-2: Ch1 beats revised (sidearm found at beat 6 security post, scarce loud ammo, death → last checkpoint, director note removed); STORY_BIBLE §8 adds `ch01_weapon_found`, `ch01_breakers_on`, widens `ch01_drones_disabled` to gunfire kills; wrote resources/quests/ch01_main.json and resources/dialogues/ch01.json (all required IDs). JSON checked by eye only, python parse not run (no shell in this session).
 - 2026-12-14 gameplay-agent GPL-4: interactable/door/story-trigger scripts, quest + chapter-text JSON loaders, HUD (health/ammo/objective/prompt/subtitles/readables/death-retry), pause menu, menu New/Continue via GameState, extended ch01_lab (hall, end room, baked navmesh, checkpoints, 2 drones); --editor --quit clean, suite 52/52 exit 0, windowed lab run no errors.
 - 2026-12-14 qa-agent QA-3: Phase 2 closed. Suite 61/61 exit 0 (new: test_flow, test_narrative_data, 2 drone tests); fixed gunfire kills not counted, drones respawning after load, flaky navmesh test, save isolation; hall benchmark with 2 drones ~150-168 FPS at 1080p on M4; old hitch was the bench screenshot; lighting reads magenta (Phase 3 art defect), facing-on-checkpoint logged low. Graphical checks done by screenshots only, no interactive playtest.
+- 2026-12-14 game-director: Phase 2 marked done (QA-3 61/61 + main-session re-run, f16a4ef); `pk_` prefix added to STORY_BIBLE §8; decisions in AGENTS.md (Ch2 sidearm rule, Ch1 three-scene split, Guardian in beat 11, Blender/LOD/architecture, native, audio, settings deferred); blockers cleared (Blender, SCons, export templates); Phase 3 planned in TASKS.md (5 waves).
+- 2026-12-14 engine-agent ENG-3: buses + Music autoload + MusicZone (4 s hold, 1.5 s crossfade), PerfOverlay enemy line, export presets + tools/build/export.sh (macOS ad-hoc, Windows, Linux); suite 75/75 exit 0 incl. test_music; macOS .app launched with --quit-after 300 exit 0 (only errors: ENG-4's missing native libs); Windows/Linux exports produced files.
+- 2026-12-14 gameplay-agent: GPL-6 AI alert API (`is_alerted`, `enter_search`), stationary sentry drone, Guardian mini-boss (guardian_logic/tuning/scene, weak point, defeated_flag); suite 75/75 exit 0.
+- 2026-12-14 art-audio-agent ART-4: 42 SFX WAV + 6 music + 5 ambience OGG synthesized (stdlib, fixed seeds, A-minor M-tune motif, explore/combat share key), loop flags on import, tests/test_audio_assets.gd passes; suite shows 5 failures in test_cinematic/test_components/test_narrative_data (other agents' in-progress work).
+- 2026-12-14 gameplay-agent: GPL-5 components: player controls lock + set_facing, cinematic (hold-E skip), trigger/interactable/door additions, keypad + UI, echo_reveal, timed_sequence, lift, HUD countdown/boss bar/hints/skip prompt, Flow.retry reset, chapter_complete; tests test_cinematic (3) + test_components (10) pass; suite 91 pass, 2 fail (test_narrative_data, CRE-3 quest/bible in progress).
+- 2026-12-14 engine-agent ENG-4: GDExtension foundation: godot-cpp 10.0.1-stable submodule (api_version 4.8), native/SConstruct, PerceptionMath (cone_contains, points_in_cone), macOS universal debug+release dylibs built, ARCHITECTURE/README updated; editor loads it with 0 errors, tests/test_native.gd 3/3 pass (and skips with the library absent); suite 92 pass, 1 fail (test_narrative_data, CRE-3 in progress).
+- 2026-12-14 creative-agent CRE-3: Ch1 beats 1/4/5/7–11 to the Phase 3 footprints (grille bay, records wing, Brenn residue keying 2716, gallery breakers, lockdown + lift crush, gate-hangar perimeter guardian + terrace); STORY_BIBLE adds the guardian, Kael/Brenn looks, `ch01_guardian_defeated`, Ch2-rule `ch01_weapon_found` read-by; quest objective `guardian`; sequences `opening`, `lift_ride`, `guardian_intro/phase2/down`, `breaker_1/2`, `keypad_wrong`; docs/cinematics/ch01_{opening,theatre,surface}.md. JSON not parse-checked (no shell); test_narrative_data needs 13 → 14 objectives.
+- 2026-12-14 art-audio-agent ART-3: Blender pipeline (common.py, kit.py, build_all.sh twice -> identical GLB hashes, post_import.gd), ch01_{lab,gallery,surface}_arch.glb to the frozen footprints, 8 CC0 ambientCG PBR sets -> 9 materials, stub gallery/surface env scenes, tests/test_architecture.gd (floor/ceiling AABB, collision rays, UVs, LODs) passes.

@@ -14,6 +14,7 @@
     {"id": "last_log", "text": "Search Brenn's office.", "done_flag": "frag_ch01_last_log", "optional": true},
     {"id": "power", "text": "Restore power to the freight lift", "done_flag": "ch01_power_restored", "counter_flag": "ch01_breakers_on", "target": 3},
     {"id": "lift", "text": "Reach the freight lift.", "done_flag": "ch01_lockdown_escaped"},
-    {"id": "surface", "text": "Ride the lift up.", "done_flag": "ch01_complete"}
+    {"id": "guardian", "text": "Get to the surface gate.", "done_flag": "ch01_guardian_defeated"},
+    {"id": "surface", "text": "Step outside.", "done_flag": "ch01_complete"}
   ]
 }

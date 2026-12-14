@@ -30,9 +30,17 @@ func _process(delta: float) -> void:
 	if _accum < 1.0 / REFRESH_HZ:
 		return
 	_accum = 0.0
-	_label.text = "FPS %d\nFrame %.2f ms\nDraw calls %d\nStatic mem %.1f MB\nVideo mem %.1f MB" % [
+	_label.text = "FPS %d\nFrame %.2f ms\nDraw calls %d\nStatic mem %.1f MB\nVideo mem %.1f MB\nEnemies %d" % [
 		Engine.get_frames_per_second(),
 		Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
 		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		Performance.get_monitor(Performance.MEMORY_STATIC) / MB,
-		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / MB]
+		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / MB,
+		_active_enemies()]
+
+func _active_enemies() -> int:
+	var n := 0
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e.process_mode != Node.PROCESS_MODE_DISABLED:
+			n += 1
+	return n

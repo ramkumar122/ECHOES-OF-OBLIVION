@@ -4,6 +4,7 @@ extends RefCounted
 static func retry(tree: SceneTree) -> void:
 	tree.paused = false
 	if not GameState.load_game():
+		GameState.new_game() # no save: start clean, not with stale items/flags
 		tree.reload_current_scene()
 
 static func to_menu(tree: SceneTree) -> void:

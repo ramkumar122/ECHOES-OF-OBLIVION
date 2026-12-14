@@ -1,5 +1,17 @@
 {
   "sequences": {
+    "opening": [
+      {"speaker": "", "text": "[Dripping water. A slow mechanical pulse.]", "duration": 4.0},
+      {"speaker": "Pod", "text": "REVIVE HOLD RELEASED.", "duration": 3.0},
+      {"speaker": "Pod", "text": "AUTHORIZATION: REMOTE.", "duration": 3.0},
+      {"speaker": "Pod", "text": "BEGINNING THAW.", "duration": 3.0},
+      {"speaker": "", "text": "[Seals crack. Frost vents with a hiss.]", "duration": 4.0},
+      {"speaker": "Pod", "text": "OCCUPANT VITALS WITHIN TOLERANCE.", "duration": 3.5},
+      {"speaker": "Pod", "text": "NOTIFYING WARD STAFF.", "duration": 3.0},
+      {"speaker": "", "text": "[A gasp. Coughing.]", "duration": 3.0},
+      {"speaker": "Pod", "text": "NO STAFF RESPONSE.", "duration": 3.5},
+      {"speaker": "Pod", "text": "RETRYING.", "duration": 2.5}
+    ],
     "thaw": [
       {"speaker": "Kael", "text": "Easy.", "duration": 1.5},
       {"speaker": "Kael", "text": "Legs work. Mostly.", "duration": 2.0}
@@ -31,16 +43,25 @@
       {"speaker": "Kael", "text": "And it won't be quiet.", "duration": 2.0}
     ],
     "echo_vision_unlocked": [
-      {"speaker": "", "text": "[Humming, closer now.]", "duration": 2.5},
-      {"speaker": "Voice", "text": "...stay with the sound...", "duration": 3.0},
-      {"speaker": "Terminal", "text": "LINK CALIBRATED.", "duration": 2.0},
-      {"speaker": "Terminal", "text": "WELCOME BACK.", "duration": 2.0},
-      {"speaker": "Kael", "text": "Back.", "duration": 1.5},
-      {"speaker": "Kael", "text": "I don't remember leaving.", "duration": 2.5}
+      {"speaker": "", "text": "[Humming, closer now.]", "duration": 3.0},
+      {"speaker": "Voice", "text": "...stay with the sound...", "duration": 3.5},
+      {"speaker": "Terminal", "text": "IMPLANT LINK DETECTED.", "duration": 3.0},
+      {"speaker": "Terminal", "text": "SIGNAL DEGRADED. CALIBRATING.", "duration": 3.0},
+      {"speaker": "", "text": "[Emitters hum awake, one after another.]", "duration": 4.0},
+      {"speaker": "", "text": "[A high whine. Kael's breath catches.]", "duration": 3.0},
+      {"speaker": "Terminal", "text": "LINK CALIBRATED.", "duration": 2.5},
+      {"speaker": "Terminal", "text": "WELCOME BACK.", "duration": 3.0},
+      {"speaker": "Kael", "text": "Back.", "duration": 2.0},
+      {"speaker": "Kael", "text": "I don't remember leaving.", "duration": 3.0}
     ],
     "residue_brenn": [
       {"speaker": "Kael", "text": "T. Brenn.", "duration": 1.5},
-      {"speaker": "Kael", "text": "She didn't even look at the keys.", "duration": 2.5}
+      {"speaker": "Kael", "text": "She didn't even look at the keys.", "duration": 2.5},
+      {"speaker": "Kael", "text": "Two. Seven. One. Six.", "duration": 2.5}
+    ],
+    "keypad_wrong": [
+      {"speaker": "Kael", "text": "Wrong.", "duration": 1.2},
+      {"speaker": "Kael", "text": "Watch her hands.", "duration": 1.8}
     ],
     "brenn_log": [
       {"speaker": "", "text": "[Recorder clicks on.]", "duration": 1.5},
@@ -55,6 +76,14 @@
       {"speaker": "Brenn", "text": "If the lift ever answers, take it.", "duration": 2.5},
       {"speaker": "", "text": "[Recorder clicks off.]", "duration": 1.5}
     ],
+    "breaker_1": [
+      {"speaker": "", "text": "[Breaker engages. A fan spins up somewhere.]", "duration": 2.5},
+      {"speaker": "Kael", "text": "That's one.", "duration": 1.5}
+    ],
+    "breaker_2": [
+      {"speaker": "", "text": "[Breaker engages.]", "duration": 1.5},
+      {"speaker": "Kael", "text": "One more.", "duration": 1.5}
+    ],
     "power_restored": [
       {"speaker": "Kael", "text": "There. The lift.", "duration": 1.8}
     ],
@@ -63,10 +92,37 @@
       {"speaker": "PA", "text": "All personnel, hold your positions.", "duration": 2.8},
       {"speaker": "Kael", "text": "Move.", "duration": 1.2}
     ],
+    "lift_ride": [
+      {"speaker": "", "text": "[The cage shudders and starts to climb.]", "duration": 2.0},
+      {"speaker": "", "text": "[A drone's whine, rising below.]", "duration": 2.0},
+      {"speaker": "Kael", "text": "Still following.", "duration": 1.8},
+      {"speaker": "", "text": "[The counterweight thunders past. Then nothing.]", "duration": 2.5},
+      {"speaker": "Kael", "text": "Not anymore.", "duration": 1.5}
+    ],
+    "guardian_intro": [
+      {"speaker": "", "text": "[Hydraulics groan. Something heavy stands up.]", "duration": 3.0},
+      {"speaker": "Guardian", "text": "Movement in a sealed site.", "duration": 2.5},
+      {"speaker": "Guardian", "text": "Return to your ward.", "duration": 2.5},
+      {"speaker": "Kael", "text": "Still on shift.", "duration": 2.0}
+    ],
+    "guardian_phase2": [
+      {"speaker": "", "text": "[Plating tears loose. The motors whine higher.]", "duration": 2.5},
+      {"speaker": "Guardian", "text": "Containment failing. Escalating.", "duration": 2.5},
+      {"speaker": "Kael", "text": "Make it hit something.", "duration": 2.2}
+    ],
+    "guardian_down": [
+      {"speaker": "", "text": "[Motors wind down. The gate locks release.]", "duration": 3.0},
+      {"speaker": "Guardian", "text": "Return... to your...", "duration": 2.5},
+      {"speaker": "Kael", "text": "I'm not going back.", "duration": 2.2}
+    ],
     "surface": [
-      {"speaker": "", "text": "[Humming, very faint.]", "duration": 2.5},
-      {"speaker": "Voice", "text": "...find...", "duration": 2.0},
-      {"speaker": "Kael", "text": "Find what.", "duration": 2.0}
+      {"speaker": "", "text": "[Rain on concrete. Wind across open water.]", "duration": 5.0},
+      {"speaker": "Kael", "text": "A whole city.", "duration": 4.0},
+      {"speaker": "Kael", "text": "Not one light.", "duration": 5.0},
+      {"speaker": "", "text": "[Humming, very faint.]", "duration": 5.0},
+      {"speaker": "Voice", "text": "...find...", "duration": 4.0},
+      {"speaker": "Kael", "text": "Find what.", "duration": 4.0},
+      {"speaker": "Kael", "text": "Start with that light, then.", "duration": 4.0}
     ]
   },
   "readables": {

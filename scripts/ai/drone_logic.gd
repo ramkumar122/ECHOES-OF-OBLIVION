@@ -87,6 +87,17 @@ func alert(pos: Vector3) -> bool:
 	_enter(S.ALERTED)
 	return true
 
+## Go and search at pos (another system suspects the player there). Ignored when disabled.
+func enter_search(pos: Vector3) -> void:
+	if state == S.DISABLED:
+		return
+	last_known = pos
+	has_last_known = true
+	suspicion = 0.0
+	unseen = 0.0
+	_enter(S.SEARCHING)
+	timer = 0.0
+
 func disable() -> void:
 	_enter(S.DISABLED)
 

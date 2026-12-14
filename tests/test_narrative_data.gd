@@ -30,7 +30,7 @@ func _scene_props(keys: Array) -> Dictionary: # key -> Array of string values in
 
 func test_real_data_loads_without_drops() -> void:
 	var q := Quest.load_quest(QUEST)
-	check(q.id == "ch01_main" and q.objectives.size() == 13, "quest loads whole (13 objectives)")
+	check(q.id == "ch01_main" and q.objectives.size() == 14, "quest loads whole (14 objectives)")
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEXT))
 	var t := ChapterText.load_text(TEXT)
 	check(t.sequences.size() == raw.sequences.size() and t.readables.size() == raw.readables.size(), "no sequence or readable dropped")

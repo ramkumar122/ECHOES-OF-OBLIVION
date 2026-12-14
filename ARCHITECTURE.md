@@ -10,9 +10,10 @@ Main scene: `res://scenes/ui/main_menu.tscn`. Scene changes use `get_tree().chan
 | Name | Script | Purpose |
 |---|---|---|
 | `GameState` | `scripts/core/game_state.gd` | Flags, inventory, abilities, checkpoint, versioned atomic saves. See "GameState" below. |
+| `Music` | `scripts/core/music.gd` | Zone music, ambience, override, stingers. See "Audio" below. |
 | `PerfOverlay` | `scripts/core/perf_overlay.gd` | CanvasLayer (layer 128) built in code. Hidden by default; action `toggle_perf_overlay` (F3) toggles. Shows FPS, frame ms (`Performance.TIME_PROCESS`), draw calls, static and video memory MB. Text refreshed at 4 Hz; `_process` is disabled while hidden. |
 
-`PerfOverlay` exposes no API. Active-enemy count is a follow-up.
+`PerfOverlay` exposes no API. It also shows active enemies (group `enemy`, `process_mode != DISABLED`).
 
 ## Input actions (project.godot)
 Stick deadzone 0.2; others 0.5. Mouse look is read from `InputEventMouseMotion` in code.
@@ -41,8 +42,15 @@ Stick deadzone 0.2; others 0.5. Mouse look is read from `InputEventMouseMotion` 
 ## Renderer
 `rendering/renderer/rendering_method="forward_plus"` (Metal on macOS), `rendering_method.mobile="mobile"`. Fallback: `rendering/rendering_device/fallback_to_opengl3=true` (the 4.8 setting name, confirmed in the binary) lets the Compatibility/OpenGL3 renderer start where RenderingDevice is unsupported. Window 1920x1080 windowed. Graphics presets (Low..Ultra) are Phase 2.
 
-## Native (GDExtension): deferred
-No `native/`. SCons is not installed and the user declined installing it. No profiling evidence of a GDScript bottleneck exists yet. When one does, record it here and ask the user to install SCons.
+## Native (GDExtension)
+`native/` holds a GDExtension (`echoes_native.gdextension`, entry `echoes_native_init`, `compatibility_minimum = "4.3"`). godot-cpp is a git submodule at `native/godot-cpp`, pinned to tag `10.0.1-stable` (commit `7d69bf214ce5f4bd2a75ce9047f606bdd536e679`). godot-cpp 10.x is versioned independently of Godot, so there is no "4.8" tag; `native/SConstruct` passes `api_version=4.8` (supported by that tag, which bundles `extension_api-4-8.json`). Outputs: `native/bin/libechoes_native.macos.template_{debug,release}.universal.dylib` (plain dylibs, gitignored). The `.gdextension` lists macOS only; Windows/Linux entries are added with those builds.
+
+**`PerceptionMath`** (`native/src/perception_math.*`, registered at SCENE level, not wired into gameplay). Static methods, call as `PerceptionMath.cone_contains(...)`:
+- `cone_contains(origin: Vector3, forward: Vector3, cos_half_angle: float, range: float, point: Vector3) -> bool`
+- `points_in_cone(origin, forward, cos_half_angle, range, points: PackedVector3Array) -> PackedInt32Array` (indices of points inside, ascending)
+Rule, same as `maintenance_drone.gd`: inside iff `|point - origin| <= range` (3D) and the angle between `forward` and the horizontal (y dropped) bearing to the point is `<= half angle`, i.e. `dot(normalize(forward), normalize(flat)) >= cos_half_angle`. A point straight above/below (zero horizontal bearing) counts as inside, as `Vector3.angle_to` gives 0 there. `cos_half_angle = cos(deg_to_rad(fov_deg * 0.5))`. Gameplay code that wants to stay loadable without the library must call by name (`ClassDB.class_call_static`) or guard with `ClassDB.class_exists("PerceptionMath")`; `tests/test_native.gd` does this and skips when the library is missing (the engine still logs one "Can't open dynamic library" error per run in that case).
+
+**Native vs GDScript rule.** GDScript is the source of truth. A native version is added only after a measured hot path (profile in PERFORMANCE.md showing GDScript as the bottleneck: spatial queries over many entities, large simulations, procedural generation), and the GDScript implementation stays as the fallback and as the test oracle until the native one is wired in. `PerceptionMath` is groundwork with no profiling evidence yet.
 
 ## Tests
 Under `-s` the autoloads are added to `root` only after the script's `_init`, so the runner does `await process_frame` first, then `root.get_node("GameState")`. Test files reach it with `tree.root.get_node("GameState")`; to test logic without touching shared state, instantiate `load("res://scripts/core/game_state.gd").new()` and set its own `save_dir` (see tests/test_game_state.gd). The runner sets the autoload's `save_dir = "user://test_saves"` and clears it, so a suite run never touches `user://saves/`.
@@ -109,3 +117,13 @@ Line: `text` required; `speaker` ("" = none, default ""), `duration` seconds (de
 Flags: only names defined in STORY_BIBLE.md section 8 (creative adds new ones there first). New for Ch1: `ch01_weapon_found`, optional counter `ch01_breakers_on`.
 
 IDs the Ch1 greybox uses and CRE-2 must provide: quest `ch01_main`; readables `pod_label`, `ward_terminal`, `crayon_drawing` (flag `frag_ch01_drawing`); sequences `first_flicker`, `weapon_found`, `echo_vision_unlocked`. Inventory ids: `energy_pistol`, `energy_cell`, `energy_pistol_mag`. Ability id: `echo_vision`. Checkpoint ids are free strings chosen by the level (suggested = the flag the checkpoint follows, e.g. `ch01_duct_cleared`).
+
+
+## Audio (autoload `Music`, scripts/core/music.gd; `MusicZone`, scripts/core/music_zone.gd)
+Buses (`res://default_bus_layout.tres`, loaded automatically): Master, Music, Dialogue, Ambience, SFX (all send to Master). Every SFX player sets `bus = "SFX"`.
+`Music` API: `play_zone(explore, combat, ambience)`, `override(stream)` / `clear_override()` (boss, cinematics), `stinger(stream)` (one-shot on Music bus), `stop_all()`, `in_combat()`, `state()` ("explore" | "combat" | "override"). Streams should loop themselves; null streams are allowed.
+Combat: any node in groups `enemy` or `boss` with `is_alerted() == true`, polled at 4 Hz. Pure helpers `Music.any_alerted(nodes)` and `Music.step_hold(hold, alerted, dt)` (4 s hold, then explore). Crossfade 1.5 s, linear gain per layer moved each frame (no tweens, no allocation); a layer's player stops once silent. `tick(delta, alerted)` is public so tests drive time directly. Music keeps running while the tree is paused.
+`MusicZone` (Node; exports `explore`, `combat`, `ambience`) calls `Music.play_zone` in `_ready`; tests in tests/test_music.gd.
+
+## Export
+`export_presets.cfg`: "macOS" (universal, ad-hoc signing `codesign=3`, notarization off), "Windows Desktop" (x86_64), "Linux" (x86_64); the last two use `exclude_filter="native/*"` until cross-builds exist (macOS ships `native/`). Templates: `~/Library/Application Support/Godot/export_templates/4.8.stable/`. `tools/build/export.sh <macos|windows|linux|all>` runs `--export-release` into `builds/<platform>/` (gitignored). The macOS binary is `builds/macos/EchoesOfOblivion.app/Contents/MacOS/Echoes of Oblivion` (named from `config/name`). No Developer ID signing or notarization before Phase 8.

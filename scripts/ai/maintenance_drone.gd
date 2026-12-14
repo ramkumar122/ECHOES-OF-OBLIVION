@@ -13,6 +13,9 @@ signal disabled
 @export var takedown_flag := "" ## GameState counter +1 per takedown
 @export var persist_flag := "" ## GameState flag (pk_ prefix) set when disabled; a reloaded scene spawns the drone already down
 @export var spotted_flag := "" ## GameState flag set when this drone first becomes Alerted
+@export var stationary := false ## sentry: hovers in place, sweeps its cone, alerts others, shoots
+@export var sweep_degrees := 120.0
+@export var sweep_period := 6.0 ## seconds per full back-and-forth
 
 const COLORS := {
 	S.PATROL: Color(0.2, 0.5, 1.0), S.SUSPICIOUS: Color(1.0, 0.7, 0.1), S.INVESTIGATING: Color(1.0, 0.7, 0.1),
@@ -33,6 +36,8 @@ var _relaying := false
 var _target := Vector3.INF
 var _mat: StandardMaterial3D
 var _beam_time := 0.0
+var _base_yaw := 0.0
+var _clock := 0.0
 
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _light: OmniLight3D = $StateLight
@@ -40,6 +45,7 @@ var _beam_time := 0.0
 
 func _ready() -> void:
 	logic = Logic.new(tuning)
+	_base_yaw = rotation.y
 	logic.state_changed.connect(_on_state_changed)
 	health = tuning.max_health
 	_mat = StandardMaterial3D.new()
@@ -57,6 +63,12 @@ func _ready() -> void:
 
 func is_disabled() -> bool:
 	return logic.state == S.DISABLED
+
+func is_alerted() -> bool:
+	return logic.is_aware()
+
+func enter_search(pos: Vector3) -> void:
+	logic.enter_search(pos)
 
 func hear_noise(pos: Vector3, radius: float) -> void:
 	if not is_disabled() and global_position.distance_to(pos) <= radius * tuning.hearing_scale:
@@ -139,7 +151,10 @@ func _destination() -> Vector3:
 
 func _act(dt: float, player: Node3D, dest: Vector3) -> void:
 	var speed := 0.0
+	_clock += dt
 	match logic.state:
+		S.PATROL when stationary:
+			_face_yaw(_base_yaw + sin(_clock * TAU / sweep_period) * deg_to_rad(sweep_degrees) * 0.5, dt)
 		S.PATROL:
 			speed = tuning.patrol_speed
 			if dest != Vector3.INF and _flat_dist(dest) <= tuning.arrive_distance:
@@ -174,6 +189,10 @@ func _act(dt: float, player: Node3D, dest: Vector3) -> void:
 			_face(global_position + dir, dt)
 	else:
 		velocity = Vector3.ZERO
+	if stationary:
+		velocity = Vector3.ZERO
+		if logic.state in [S.INVESTIGATING, S.SEARCHING, S.ALERTED] and logic.has_last_known:
+			_face(logic.last_known, dt)
 	move_and_slide()
 
 func _engage(dt: float, player: Node3D) -> void:
@@ -206,6 +225,9 @@ func _face(pos: Vector3, dt: float) -> void:
 	var d := pos - global_position
 	if Vector2(d.x, d.z).length() > 0.01:
 		rotation.y = lerp_angle(rotation.y, atan2(-d.x, -d.z), minf(1.0, tuning.turn_speed * dt))
+
+func _face_yaw(yaw: float, dt: float) -> void:
+	rotation.y = lerp_angle(rotation.y, yaw, minf(1.0, tuning.turn_speed * dt))
 
 func _flat_dist(p: Vector3) -> float:
 	return Vector2(p.x - global_position.x, p.z - global_position.z).length()

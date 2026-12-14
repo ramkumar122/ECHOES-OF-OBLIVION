@@ -19,6 +19,10 @@ const Flow := preload("res://scripts/ui/flow.gd")
 @onready var subtitle: Label = %Subtitle
 @onready var readable: Control = %Readable
 @onready var death: Control = %Death
+@onready var countdown: Label = %Countdown
+@onready var boss_bar: Control = %BossBar
+@onready var hint: Label = %Hint
+@onready var skip_prompt: Control = %SkipPrompt
 
 var dead := false
 var _quest := {}
@@ -26,6 +30,8 @@ var _text := {"sequences": {}, "readables": {}}
 var _lines: Array = []
 var _line_t := 0.0
 var _player: Node
+var cinematic := false
+var _hint_t := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # readable panel and death buttons work while paused
@@ -60,6 +66,45 @@ func _on_died() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	%Retry.grab_focus()
 
+## Cinematics hide the gameplay widgets and show the skip prompt.
+func set_cinematic(on: bool) -> void:
+	cinematic = on
+	skip_prompt.visible = on
+	if on:
+		set_skip_progress(0.0)
+		for w in [health_bar, stamina_bar, echo_bar, ammo, crosshair, objective, prompt, countdown, boss_bar, hint]:
+			w.hide()
+	else:
+		prompt.visible = prompt.text != ""
+		objective.visible = objective.text != ""
+
+func set_skip_progress(f: float) -> void:
+	%SkipBar.value = clampf(f, 0.0, 1.0) * 100.0
+
+func show_hint(text: String, seconds: float) -> void:
+	hint.text = text
+	hint.visible = text != "" and not cinematic
+	_hint_t = seconds
+
+func _update_extras(delta: float) -> void:
+	if _hint_t > 0.0:
+		_hint_t -= delta
+		if _hint_t <= 0.0:
+			hint.hide()
+	countdown.hide()
+	for n in get_tree().get_nodes_in_group("countdown"):
+		if n.is_active():
+			var t := ceili(n.time_left())
+			countdown.text = "%d:%02d" % [t / 60, t % 60]
+			countdown.show()
+			break
+	var boss := get_tree().get_first_node_in_group("boss")
+	boss_bar.visible = boss != null and boss.health > 0.0
+	if boss_bar.visible:
+		%BossName.text = boss.display_name
+		%BossHealth.max_value = boss.max_health
+		%BossHealth.value = boss.health
+
 func _process(delta: float) -> void:
 	if get_tree().paused:
 		return
@@ -72,6 +117,9 @@ func _process(delta: float) -> void:
 		if p:
 			_bind(p)
 		return
+	if cinematic:
+		return
+	_update_extras(delta)
 	if "health" in _player and "max_health" in _player:
 		health_bar.max_value = _player.max_health
 		health_bar.value = _player.health

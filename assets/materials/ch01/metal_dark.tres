@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/ch01/Metal046B_albedo.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/ch01/Metal046B_normal.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/ch01/Metal046B_rough.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/ch01/Metal046B_metal.jpg" id="4"]
+
+[resource]
+resource_name = "metal_dark"
+albedo_color = Color(0.75, 0.8, 0.9, 1)
+albedo_texture = ExtResource("1")
+normal_texture = ExtResource("2")
+normal_enabled = true
+roughness_texture = ExtResource("3")
+metallic_texture = ExtResource("4")
+metallic = 1.0
+roughness = 1.0
+uv1_scale = Vector3(0.5, 0.5, 0.5)
