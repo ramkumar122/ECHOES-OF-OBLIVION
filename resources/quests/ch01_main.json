@@ -1,0 +1,19 @@
+{
+  "id": "ch01_main",
+  "title": "The Awakening",
+  "objectives": [
+    {"id": "get_up", "text": "Get up.", "done_flag": "ch01_awake"},
+    {"id": "ward_door", "text": "Get the ward door open.", "done_flag": "ch01_ward_exited"},
+    {"id": "corridor", "text": "Follow the emergency arrows.", "done_flag": "ch01_first_flicker"},
+    {"id": "bulkhead", "text": "Get past the bulkhead.", "done_flag": "ch01_duct_cleared"},
+    {"id": "records", "text": "Read what's left.", "done_flag": "frag_ch01_drawing", "optional": true},
+    {"id": "sidearm", "text": "Search the security post.", "done_flag": "ch01_weapon_found", "optional": true},
+    {"id": "service_hall", "text": "Cross the service hall.", "done_flag": "ch01_drone_hall_cleared"},
+    {"id": "theatre", "text": "Check the terminal by the chair.", "done_flag": "ch01_echo_vision_unlocked"},
+    {"id": "vault", "text": "Find the code to the vault door.", "done_flag": "ch01_code_recovered"},
+    {"id": "last_log", "text": "Search Brenn's office.", "done_flag": "frag_ch01_last_log", "optional": true},
+    {"id": "power", "text": "Restore power to the freight lift", "done_flag": "ch01_power_restored", "counter_flag": "ch01_breakers_on", "target": 3},
+    {"id": "lift", "text": "Reach the freight lift.", "done_flag": "ch01_lockdown_escaped"},
+    {"id": "surface", "text": "Ride the lift up.", "done_flag": "ch01_complete"}
+  ]
+}

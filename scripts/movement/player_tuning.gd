@@ -38,3 +38,19 @@ extends Resource
 @export var stick_sensitivity := 3.0 ## rad per second at full tilt
 @export var pitch_min_deg := -60.0
 @export var pitch_max_deg := 70.0
+
+@export_group("Health")
+@export var max_health := 100.0
+@export var armor := 0.0 ## 0..0.9 damage reduction
+@export var kill_y := -20.0 ## falling below this kills
+
+@export_group("Noise")
+@export var sprint_step_interval := 0.35 ## s between sprint step noises
+@export var sprint_noise_radius := 8.0
+@export var land_noise_radius := 6.0
+@export var land_noise_speed := 6.0 ## min fall speed (m/s) that makes noise
+
+@export_group("Interaction")
+@export var interact_range := 2.0
+@export var interact_min_dot := 0.3 ## min facing dot to count as "in front"
+@export var interact_poll := 0.1 ## s between prompt scans

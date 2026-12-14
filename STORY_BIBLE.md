@@ -35,7 +35,7 @@ Pre-Silence citizens carried neural implants. Kael's is an **architect-class Ech
 Late truth: the same mechanism that reads residue can edit memory. That is how Kael's memories were changed.
 
 ### Autonomics
-AETHER's maintenance machines (drones, sentries, service frames) still run local routines from the Silence lockdown. They treat any moving person in a sealed site as an intruder. They are not directed by AETHER; they are reflexes without a mind behind them.
+AETHER's maintenance machines (drones, sentries, service frames) still run local routines from the Silence lockdown. They treat any moving person in a sealed site as an intruder. They are not directed by AETHER; they are reflexes without a mind behind them. Alerted units turn their cutting beams on intruders. Annex security kept cell-fed sidearms for stopping runaway machines; staff emptied the racks when they fled, and Kael finds the one they missed (Ch1).
 
 ### Synthetic survivors
 **Secret (revealed Ch8):** from 2172 AETHER began growing synthetic bodies and seeding them with composite human memories, a quiet attempt to restore what it destroyed. They settled along the Hollow Coast and believe they are ordinary survivors. Most never learn otherwise.
@@ -187,11 +187,13 @@ Ability unlocks are gameplay progression state, not story flags; the narrative o
 | `ch01_first_flicker` | bool | 3 Glass Corridor | checkpoint/save |
 | `ch01_duct_cleared` | bool | 4 The Crawlway | checkpoint/save |
 | `frag_ch01_drawing` | bool | 5 Records Wing (optional) | Ch6 (recognition scene) |
+| `ch01_weapon_found` | bool | 6 Service Hall, sidearm taken from the security post (optional pickup) | pickup removal on load; Ch2 (hand Kael a sidearm if false) |
 | `ch01_drone_hall_cleared` | bool | 6 Service Hall | checkpoint/save |
 | `ch01_spotted` | bool | any beat, first time a drone reaches Alerted | Ch2 Lyra first-meeting line variant |
-| `ch01_drones_disabled` | int | any beat, each takedown | Ch1 end: if 0, `rel_aether` +1 (AETHER remarks on it in Ch5) |
+| `ch01_drones_disabled` | int | any beat, +1 per drone disabled by takedown **or** gunfire (scripted lift crush excluded) | Ch1 end: if 0, `rel_aether` +1 (AETHER remarks on it in Ch5) |
 | `ch01_echo_vision_unlocked` | bool | 7 Mapping Theatre | gameplay unlock trigger, checkpoint |
 | `ch01_code_recovered` | bool | 8 Residue | checkpoint/save |
+| `ch01_breakers_on` | int 0..3 | 9 Power, +1 per breaker | quest counter for `ch01_power_restored` |
 | `frag_ch01_last_log` | bool | 9 Power (optional) | Ch2 (Kael can repeat Brenn's words to Lyra) |
 | `ch01_power_restored` | bool | 9 Power | checkpoint/save |
 | `ch01_lockdown_escaped` | bool | 10 Lockdown | checkpoint/save |

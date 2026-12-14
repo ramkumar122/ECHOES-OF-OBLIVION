@@ -1,0 +1,5 @@
+{"id":"fx","title":"Fixture","objectives":[
+ {"id":"a","text":"First","done_flag":"fx_a"},
+ {"id":"opt","text":"Optional","done_flag":"fx_opt","optional":true},
+ {"id":"c","text":"Count","done_flag":"fx_c","counter_flag":"fx_count","target":3},
+ {"id":"d","text":"Last","done_flag":"fx_d"}]}

@@ -1,66 +1,298 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/chapters/ch01_lab/ch01_lab_env.tscn" id="3"]
 
+[ext_resource type="PackedScene" path="res://scenes/chapters/ch01_lab/interactable.tscn" id="4"]
+[ext_resource type="Script" path="res://scripts/gameplay/door.gd" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/maintenance_drone.tscn" id="8"]
+[ext_resource type="Script" path="res://scripts/gameplay/story_trigger.gd" id="6"]
+
+[ext_resource type="NavigationMesh" path="res://scenes/chapters/ch01_lab/ch01_lab_nav.res" id="7"]
+
+[sub_resource type="BoxShape3D" id="DoorShape"]
+size = Vector3(3, 3, 0.3)
+
+[sub_resource type="BoxMesh" id="DoorMesh"]
+size = Vector3(3, 3, 0.3)
+
+[sub_resource type="BoxShape3D" id="Trig"]
+size = Vector3(4, 3, 1)
+
+[sub_resource type="BoxShape3D" id="TrigSmall"]
+size = Vector3(4, 3, 1)
+
 [node name="Ch01Lab" type="Node3D"]
 
-[node name="Geo" type="CSGCombiner3D" parent="."]
+[node name="Nav" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("7")
+
+[node name="Geo" type="CSGCombiner3D" parent="Nav"]
 use_collision = true
 collision_layer = 1
 collision_mask = 1
 
-[node name="RoomOuter" type="CSGBox3D" parent="Geo"]
+[node name="RoomOuter" type="CSGBox3D" parent="Nav/Geo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 size = Vector3(17, 6, 17)
 
-[node name="RoomInner" type="CSGBox3D" parent="Geo"]
+[node name="RoomInner" type="CSGBox3D" parent="Nav/Geo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 operation = 2
 size = Vector3(16, 4, 16)
 
-[node name="CorrOuter" type="CSGBox3D" parent="Geo"]
+[node name="CorrOuter" type="CSGBox3D" parent="Nav/Geo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -18.5)
 size = Vector3(6, 5.5, 21)
 
-[node name="CorrInner" type="CSGBox3D" parent="Geo"]
+[node name="CorrInner" type="CSGBox3D" parent="Nav/Geo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -18)
 operation = 2
 size = Vector3(4, 3.5, 20)
 
-[node name="DoorWall" type="CSGBox3D" parent="Geo"]
+[node name="DoorWall" type="CSGBox3D" parent="Nav/Geo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -8.25)
 size = Vector3(4, 3.5, 0.5)
 
-[node name="Doorway" type="CSGBox3D" parent="Geo"]
+[node name="Doorway" type="CSGBox3D" parent="Nav/Geo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -8.25)
 operation = 2
 size = Vector3(3, 3, 0.6)
 
-[node name="Duct" type="CSGBox3D" parent="Geo"]
+[node name="Duct" type="CSGBox3D" parent="Nav/Geo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, -18)
 size = Vector3(4, 2.3, 4)
 
-[node name="Crate1" type="CSGBox3D" parent="Geo"]
+[node name="Crate1" type="CSGBox3D" parent="Nav/Geo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.4, -2)
 size = Vector3(0.8, 0.8, 0.8)
 
-[node name="Crate2" type="CSGBox3D" parent="Geo"]
+[node name="Crate2" type="CSGBox3D" parent="Nav/Geo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0.4, -2)
 size = Vector3(0.8, 0.8, 0.8)
 
-[node name="Crate3" type="CSGBox3D" parent="Geo"]
+[node name="Crate3" type="CSGBox3D" parent="Nav/Geo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.4, 1)
 size = Vector3(0.8, 0.8, 0.8)
 
-[node name="Crate4" type="CSGBox3D" parent="Geo"]
+[node name="Crate4" type="CSGBox3D" parent="Nav/Geo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.4, 3)
 size = Vector3(0.8, 0.8, 0.8)
+
+[node name="HallOuter" type="CSGBox3D" parent="Nav/Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -44)
+size = Vector3(22, 8, 33)
+
+[node name="HallInner" type="CSGBox3D" parent="Nav/Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -44)
+operation = 2
+size = Vector3(20, 6, 32)
+
+[node name="HallDoorway" type="CSGBox3D" parent="Nav/Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -27.75)
+operation = 2
+size = Vector3(3, 3, 1.5)
+
+[node name="EndOuter" type="CSGBox3D" parent="Nav/Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -65)
+size = Vector3(12, 6, 11)
+
+[node name="EndInner" type="CSGBox3D" parent="Nav/Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -65)
+operation = 2
+size = Vector3(10, 4, 10)
+
+[node name="EndDoorway" type="CSGBox3D" parent="Nav/Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -59.75)
+operation = 2
+size = Vector3(3, 3, 1.5)
+
+[node name="Cover1" type="CSGBox3D" parent="Nav/Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.6, -38)
+size = Vector3(2, 1.2, 1)
+
+[node name="Cover2" type="CSGBox3D" parent="Nav/Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.6, -36)
+size = Vector3(2.5, 1.2, 1)
+
+[node name="Cover3" type="CSGBox3D" parent="Nav/Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -46)
+size = Vector3(3, 1.2, 1)
+
+[node name="Cover4" type="CSGBox3D" parent="Nav/Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.6, -50)
+size = Vector3(1, 1.2, 2.5)
+
+[node name="Cover5" type="CSGBox3D" parent="Nav/Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.6, -52)
+size = Vector3(2, 1.2, 1.5)
+
+[node name="Cover6" type="CSGBox3D" parent="Nav/Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.6, -54)
+size = Vector3(2, 1.2, 1)
+
+[node name="Cover7" type="CSGBox3D" parent="Nav/Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.6, -42)
+size = Vector3(1.2, 1.2, 3)
 
 [node name="Player" parent="." instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 4)
 
 [node name="HUD" parent="." instance=ExtResource("2")]
+quest_path = "res://resources/quests/ch01_main.json"
+text_path = "res://resources/dialogues/ch01.json"
 
 [node name="Env" parent="." instance=ExtResource("3")]
+
+[node name="PodLabel" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.3, 5.5)
+prompt = "Read pod label"
+readable_id = "pod_label"
+
+[node name="WardTerminal" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 1.1, -2)
+prompt = "Cycle door"
+readable_id = "ward_terminal"
+set_flag = "ch01_ward_exited"
+
+[node name="CrayonDrawing" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.3, -11)
+prompt = "Look at drawing"
+readable_id = "crayon_drawing"
+set_flag = "frag_ch01_drawing"
+
+[node name="WeaponPickup" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.3, -31)
+prompt = "Take energy pistol"
+item_id = "energy_pistol"
+set_flag = "ch01_weapon_found"
+dialogue_seq = "weapon_found"
+consume = true
+
+[node name="CellPickup1" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.3, -33.5)
+prompt = "Take energy cells"
+item_id = "energy_cell"
+item_count = 6
+set_flag = "pk_ch01_cell_1"
+consume = true
+
+[node name="CellPickup2" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.3, -52)
+prompt = "Take energy cells"
+item_id = "energy_cell"
+item_count = 6
+set_flag = "pk_ch01_cell_2"
+consume = true
+
+[node name="CalibrationTerminal" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -67.5)
+prompt = "Use calibration terminal"
+unlock_ability = "echo_vision"
+set_flag = "ch01_echo_vision_unlocked"
+dialogue_seq = "echo_vision_unlocked"
+
+[node name="LabDoor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -8.25)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("5")
+open_flag = "ch01_ward_exited"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LabDoor"]
+shape = SubResource("DoorShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="LabDoor"]
+mesh = SubResource("DoorMesh")
+
+[node name="StartCheckpoint" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 4)
+collision_layer = 128
+collision_mask = 2
+script = ExtResource("6")
+set_flag = "ch01_awake"
+checkpoint_id = "ch01_awake"
+
+[node name="Shape" type="CollisionShape3D" parent="StartCheckpoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("Trig")
+
+[node name="FlickerTrigger" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14)
+collision_layer = 128
+collision_mask = 2
+script = ExtResource("6")
+set_flag = "ch01_first_flicker"
+dialogue_seq = "first_flicker"
+
+[node name="Shape" type="CollisionShape3D" parent="FlickerTrigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("Trig")
+
+[node name="DuctCheckpoint" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -22)
+collision_layer = 128
+collision_mask = 2
+script = ExtResource("6")
+set_flag = "ch01_duct_cleared"
+checkpoint_id = "ch01_duct_cleared"
+
+[node name="Shape" type="CollisionShape3D" parent="DuctCheckpoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("Trig")
+
+[node name="HallExitCheckpoint" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -57)
+collision_layer = 128
+collision_mask = 2
+script = ExtResource("6")
+set_flag = "ch01_drone_hall_cleared"
+checkpoint_id = "ch01_drone_hall_cleared"
+
+[node name="Shape" type="CollisionShape3D" parent="HallExitCheckpoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("TrigSmall")
+
+[node name="PatrolA" type="Node3D" parent="."]
+
+[node name="P1" type="Marker3D" parent="PatrolA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -32)
+
+[node name="P2" type="Marker3D" parent="PatrolA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -46)
+
+[node name="P3" type="Marker3D" parent="PatrolA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, -46)
+
+[node name="P4" type="Marker3D" parent="PatrolA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, -32)
+
+[node name="PatrolB" type="Node3D" parent="."]
+
+[node name="P1" type="Marker3D" parent="PatrolB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -34)
+
+[node name="P2" type="Marker3D" parent="PatrolB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -49)
+
+[node name="P3" type="Marker3D" parent="PatrolB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 0, -49)
+
+[node name="P4" type="Marker3D" parent="PatrolB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 0, -34)
+
+[node name="Drone1" parent="." instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -32)
+patrol_path = NodePath("../PatrolA")
+persist_flag = "pk_ch01_drone_1"
+takedown_flag = "ch01_drones_disabled"
+spotted_flag = "ch01_spotted"
+
+[node name="Drone2" parent="." instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -34)
+patrol_path = NodePath("../PatrolB")
+persist_flag = "pk_ch01_drone_2"
+takedown_flag = "ch01_drones_disabled"
+spotted_flag = "ch01_spotted"
+

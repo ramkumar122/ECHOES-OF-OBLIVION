@@ -1,5 +1,71 @@
 # TEST_REPORT
 
+## Phase 2 close, QA-3 (2026-12-14)
+Commit: none yet (repo has no commits). Godot 4.8.stable.official.6b1d9928d, macOS 27.2.1, Apple M4. Native build (SCons): not run, no native code exists yet.
+
+### Commands run
+| Command | Result |
+|---|---|
+| `godot --headless --path . --editor --quit` | exit 0, no error/warning lines |
+| `godot --headless --path . --quit-after 300` (main menu) | no error/warning lines |
+| `godot --headless --path . res://scenes/chapters/ch01_lab/ch01_lab.tscn --quit-after 300` | no error/warning lines |
+| `godot --headless --path . -s res://tests/run_tests.gd` | **61 passed, 0 failed**, exit 0 (final run; green on every repeated run after the navmesh test fix) |
+| `godot --path . --windowed --resolution 1920x1080 -s res://tools/benchmarks/bench_lab.gd -- [novsync]` | graphical, see PERFORMANCE.md |
+
+Suite by file: combat 7, drone_ai 11, echo_vision 4, flow 3, game_state 7, narrative_data 4, player 4, project 3, quests 4, scenes 2, stamina 4, world 8. The suite prints WARNING lines only from deliberate bad-fixture tests (tests/fixtures/gpl4_* and a missing-file test); none come from project files. The suite now also fails if `user://saves` changes (it uses `user://test_saves`).
+
+### Failures found and fixed this round
+1. Drone gunfire kill never incremented `ch01_drones_disabled` (test_gunfire_kill_counts_once, failing first, now passes). Fix: `_disable()` in maintenance_drone.gd shared by takedown and damage.
+2. Drones disabled before a checkpoint came back after load (test_disabled_drone_stays_down_after_reload, failing first). Fix: `persist_flag` export, set in the lab as `pk_ch01_drone_1/2`; checked in `_ready`.
+3. test_navmesh_connects_hall_to_end_room failed ~50% of runs (waited 4 physics frames for navmesh sync). Now waits 15.
+4. Isolation: bench script wrote through the real save dir; now `user://bench_saves`. Running the lab scene by hand (headless or windowed) still creates a real `user://saves/slot_0.json` (StartCheckpoint on spawn), which is intended.
+Not fixed (logged in TASKS.md): checkpoint does not restore facing (low); ART lighting magenta (medium, Phase 3).
+
+### New tests
+- tests/test_flow.gd (real lab scene, isolated save dir): pickups + drone takedown -> checkpoint -> post-checkpoint progress (cell pickup, gunfire kill, ammo spent) -> die -> `Flow.retry` restores exactly the checkpoint state, player at checkpoint with full health; checkpoint before weapon pickup -> die -> weapon and flag gone, pickup back; Continue from a cold state restores flags, inventory, ability, checkpoint id and position.
+- tests/test_narrative_data.gd: CRE-2's ch01_main.json (13 objectives) and ch01.json (13 sequences, 8 readables) load through Quest/ChapterText with nothing dropped; every flag in the JSON and in ch01_lab.tscn exports (set_flag, open_flag, takedown_flag, spotted_flag, persist_flag) is in STORY_BIBLE §8 or has the `pk_` prefix (pk_ch01_cell_1/2, pk_ch01_drone_1/2; director to add to the convention); every dialogue_seq/readable_id in the lab exists in the data; HUD quest_path/text_path already point at the real files (no wiring needed); every level checkpoint/terminal flag drives a quest objective; missing files degrade to empty.
+
+### Coverage vs the required list
+Damage, health/death, kill plane, pistol/ammo (test_combat), drone AI (test_drone_ai), cooldowns (pistol fire rate, Echo Vision energy/cooldown in test_echo_vision), inventory (test_game_state, flow), XP/skills and equipment: no systems exist yet. Quest states (test_quests, narrative_data), story decisions/ending selection: not built yet. Save serialize/restore, checkpoint recovery, scene transitions (retry, Continue): test_game_state, test_flow, test_world. Death during a scene transition, old-version saves: test_game_state covers newer/corrupt saves; old versions have no migration yet (SAVE_VERSION 1).
+
+### Phase 2 acceptance items
+| Item | Status |
+|---|---|
+| Explore (lab -> corridor -> duct -> hall -> end room) | verified-headless (player move/jump/crouch tests, navmesh hall -> end room path); verified-graphical only as screenshots of spawn and hall (no walked playthrough). Feel: manual-only. |
+| Fight enemies (pistol, takedown, drones see/hear/search/alert/shoot) | verified-headless (combat, drone AI, drone scene, gunfire kill count). Graphical: drones seen patrolling and visible in hall/Echo screenshots, benchmark ran with drones firing; aim, hit feedback and balance: manual-only. |
+| Collect items | verified-headless (flow test pickups, pickup removal after load). In-world prompt/feel: manual-only. |
+| Complete objectives | verified-headless for the HUD objective tracker, quest states and data; the real quest is only completable up to "Check the terminal by the chair" (calibration terminal, Echo Vision unlock). Objectives after it (vault code, breakers, lift) are Phase 3, so Chapter 1 is NOT complete. |
+| Die | verified-headless (drone damage, kill plane, death screen state). Death screen not screenshotted: manual-only. |
+| Restart (retry from checkpoint) | verified-headless (Flow.retry in test_flow). |
+| Reload progress (Continue) | verified-headless (test_flow, main menu Continue enabled/disabled). Clicking the button: manual-only. |
+| Pause (resume/restart/quit) | verified-headless for toggle and death guard (test_pause_menu); buttons manual-only. |
+| Echo Vision | verified-headless rules + scene; verified-graphical (screenshot shows desaturated view with highlighted drones/pickups through walls). |
+
+### Headless vs graphical
+Headless: all suite and scene runs above. Graphical (windowed, 1920x1080, Metal): the benchmark with three screenshots tools/benchmarks/phase2_lab_spawn.png, phase2_hall.png, phase2_echo_vision.png. No interactive play was done by QA; mouse/controller feel, animation, camera behaviour and audio remain unjudged. Controller disconnect and resolution change were not tested.
+
+### Visual notes (screenshots viewed)
+- Spawn view: violet-blue room with a hot pink/magenta glow at the far wall and pink-tinted walls. Not "cold blue + red emergency". Logged for Phase 3 art.
+- Hall: two drones visible as black ellipsoids with a blue eye, hall floor and right wall strongly pink/orange, ceiling lights blue-white. Readable, but still magenta overall.
+- Echo Vision: cold teal desaturation, pickups and drones outlined; reads well.
+
+### Manual playtest checklist (user), updated for Phase 2
+Run `godot --path /Users/rammeenavalli/game`, New Game. Delete `user://saves/slot_0.json` first if Continue should start greyed out.
+- [ ] Phase 1 items still hold: mouse/controller look, camera arm vs walls, jump the 0.8 m crates, sprint stamina, crouch through the duct, F3 overlay.
+- [ ] Objective text top-left updates through "Get the ward door open" -> "Follow the emergency arrows" -> "Get past the bulkhead" -> "Cross the service hall" -> "Check the terminal by the chair".
+- [ ] Interact [E]: pod label and ward terminal show a readable that pauses; closing it resumes; the ward terminal opens the lab door.
+- [ ] Combat: take the sidearm in the service hall (ammo shows), shoot a drone (hit feedback, 2-3 hits, noise alerts the other), cells pickup adds ammo; do drone beams telegraph and hurt as expected; is the game fair?
+- [ ] Stealth: crouch behind cover past a drone unseen; take one down from behind (prompt appears only behind it); noise from the takedown/gun wakes neighbours.
+- [ ] Echo Vision: use the calibration terminal in the end room, toggle Echo Vision, energy bar drains and regens, drones/pickups highlight through walls; it turns off when you die.
+- [ ] Death: let a drone kill you, and also fall off the geometry (kill plane); death screen appears, Retry returns you at the last checkpoint with weapon/items/drone kills as they were then.
+- [ ] Checkpoints: the Start, Duct and Hall-exit checkpoints each save; quit to menu, Continue, you stand at the last one. Known: facing is not restored.
+- [ ] Pause: pause key opens the menu (resume, restart from checkpoint, quit to menu); no pause while dead.
+- [ ] Subtitles for first_flicker, weapon_found, echo_vision_unlocked read well and time out.
+- [ ] Lighting: spawn room and hall read as intended (we think too pink; your call).
+- [ ] Performance: F3 overlay stays near the 140 FPS the benchmark shows; note any stutter.
+
+---
+
 ## Phase 1 close, QA-2 (2026-12-14)
 Commit: none yet (repo has no commits). Godot 4.8.stable.official.6b1d9928d, macOS 27.2.1, Apple M4.
 

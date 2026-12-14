@@ -12,9 +12,7 @@ func _spawn(path: String) -> Node:
 func test_main_menu() -> void:
 	var m := await _spawn(MENU)
 	check(m != null, "menu instantiates")
-	var saves := DirAccess.get_files_at("user://saves/") if DirAccess.dir_exists_absolute("user://saves/") else PackedStringArray()
-	if saves.is_empty():
-		check(m.get_node("%Continue").disabled, "Continue disabled with no saves")
+	check(m.get_node("%Continue").disabled == not tree.root.get_node("GameState").has_save(), "Continue matches has_save")
 	m.queue_free()
 	await tree.process_frame
 

@@ -1,7 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/movement/player.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/player/player_tuning.tres" id="2"]
+
+[ext_resource type="Resource" path="res://resources/weapons/energy_pistol.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/abilities/echo_vision.tres" id="4"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
@@ -19,6 +22,8 @@ collision_layer = 2
 collision_mask = 1
 script = ExtResource("1")
 tuning = ExtResource("2")
+weapon_stats = ExtResource("3")
+echo_stats = ExtResource("4")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)

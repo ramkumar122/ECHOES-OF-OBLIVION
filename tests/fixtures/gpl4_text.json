@@ -1,0 +1,8 @@
+{"sequences":{
+ "two":[{"speaker":"Kael","text":"Hello.","duration":1.5},{"text":"Bare line."}],
+ "mixed":[{"text":"ok"},{"speaker":"Kael"},"junk"],
+ "empty":[{"nope":1}]},
+ "readables":{
+ "note":{"title":"Note","body":"Body text.","flag":"fx_read"},
+ "noflag":{"title":"T","body":"B"},
+ "bad":{"title":"only title"}}}

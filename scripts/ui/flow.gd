@@ -1,0 +1,12 @@
+extends RefCounted
+## Shared scene flow: retry from checkpoint and return to menu (death screen, pause menu).
+
+static func retry(tree: SceneTree) -> void:
+	tree.paused = false
+	if not GameState.load_game():
+		tree.reload_current_scene()
+
+static func to_menu(tree: SceneTree) -> void:
+	tree.paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	tree.change_scene_to_file("res://scenes/ui/main_menu.tscn")

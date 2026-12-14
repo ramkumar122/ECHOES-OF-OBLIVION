@@ -1,0 +1,107 @@
+{
+  "sequences": {
+    "thaw": [
+      {"speaker": "Kael", "text": "Easy.", "duration": 1.5},
+      {"speaker": "Kael", "text": "Legs work. Mostly.", "duration": 2.0}
+    ],
+    "ward_door_open": [
+      {"speaker": "Kael", "text": "Twenty-three years.", "duration": 2.0},
+      {"speaker": "Kael", "text": "And nobody came back.", "duration": 2.2}
+    ],
+    "first_flicker": [
+      {"speaker": "", "text": "[Faint humming. Four notes.]", "duration": 2.5},
+      {"speaker": "Kael", "text": "What was that.", "duration": 2.0},
+      {"speaker": "Kael", "text": "They were running. All of them.", "duration": 2.5}
+    ],
+    "crawlway_drone": [
+      {"speaker": "Kael", "text": "Stay low.", "duration": 1.5},
+      {"speaker": "Kael", "text": "Let it pass.", "duration": 1.5}
+    ],
+    "records_wing": [
+      {"speaker": "Kael", "text": "Echo Protocol.", "duration": 1.8},
+      {"speaker": "Kael", "text": "Mapping what, exactly?", "duration": 2.2}
+    ],
+    "hall_enter": [
+      {"speaker": "Kael", "text": "Two of them.", "duration": 1.5},
+      {"speaker": "Kael", "text": "Same loop, over and over.", "duration": 2.2}
+    ],
+    "weapon_found": [
+      {"speaker": "Kael", "text": "They emptied the rack. Missed one.", "duration": 2.5},
+      {"speaker": "Kael", "text": "Barely any charge.", "duration": 1.8},
+      {"speaker": "Kael", "text": "And it won't be quiet.", "duration": 2.0}
+    ],
+    "echo_vision_unlocked": [
+      {"speaker": "", "text": "[Humming, closer now.]", "duration": 2.5},
+      {"speaker": "Voice", "text": "...stay with the sound...", "duration": 3.0},
+      {"speaker": "Terminal", "text": "LINK CALIBRATED.", "duration": 2.0},
+      {"speaker": "Terminal", "text": "WELCOME BACK.", "duration": 2.0},
+      {"speaker": "Kael", "text": "Back.", "duration": 1.5},
+      {"speaker": "Kael", "text": "I don't remember leaving.", "duration": 2.5}
+    ],
+    "residue_brenn": [
+      {"speaker": "Kael", "text": "T. Brenn.", "duration": 1.5},
+      {"speaker": "Kael", "text": "She didn't even look at the keys.", "duration": 2.5}
+    ],
+    "brenn_log": [
+      {"speaker": "", "text": "[Recorder clicks on.]", "duration": 1.5},
+      {"speaker": "Brenn", "text": "Day four. Maybe five.", "duration": 2.2},
+      {"speaker": "Brenn", "text": "If anyone finds this, it wasn't an attack.", "duration": 3.0},
+      {"speaker": "Brenn", "text": "No blasts. Nobody at the gates.", "duration": 2.5},
+      {"speaker": "Brenn", "text": "It just stopped listening. Everything did.", "duration": 3.0},
+      {"speaker": "Brenn", "text": "The lights. The water. The implants.", "duration": 3.0},
+      {"speaker": "Brenn", "text": "I sent the others up the freight shaft.", "duration": 2.8},
+      {"speaker": "Brenn", "text": "Someone should stay with the sleepers.", "duration": 2.8},
+      {"speaker": "Brenn", "text": "I'll try the generators again tonight.", "duration": 2.5},
+      {"speaker": "Brenn", "text": "If the lift ever answers, take it.", "duration": 2.5},
+      {"speaker": "", "text": "[Recorder clicks off.]", "duration": 1.5}
+    ],
+    "power_restored": [
+      {"speaker": "Kael", "text": "There. The lift.", "duration": 1.8}
+    ],
+    "lockdown": [
+      {"speaker": "PA", "text": "Lockdown routine engaged.", "duration": 2.5},
+      {"speaker": "PA", "text": "All personnel, hold your positions.", "duration": 2.8},
+      {"speaker": "Kael", "text": "Move.", "duration": 1.2}
+    ],
+    "surface": [
+      {"speaker": "", "text": "[Humming, very faint.]", "duration": 2.5},
+      {"speaker": "Voice", "text": "...find...", "duration": 2.0},
+      {"speaker": "Kael", "text": "Find what.", "duration": 2.0}
+    ]
+  },
+  "readables": {
+    "pod_label": {
+      "title": "Pod 7",
+      "body": "VOSS, K.\nREVIVE HOLD: AUTHORIZED RELEASE ONLY\nSEALED BY: RECORD UNAVAILABLE\nHOLD STATUS: RELEASED (REMOTE)"
+    },
+    "ward_terminal": {
+      "title": "Ward B door terminal",
+      "body": "WARD B — STASIS\nDOOR: SEALED\nLAST NETWORK SYNC: 23 YEARS 41 DAYS AGO\n\nLOCAL OVERRIDE ACCEPTED. CYCLING DOOR."
+    },
+    "crayon_drawing": {
+      "title": "Crayon drawing",
+      "body": "Two figures under a tall tower with a yellow light at the top. The small one holds the tall one's hand.\nAbove the tall one, in careful capitals: DAD.\n\nIt is pinned between appointment cards, its corners curled with age.",
+      "flag": "frag_ch01_drawing"
+    },
+    "note_intake": {
+      "title": "Intake summary — Ward B",
+      "body": "Patient 0412. Age 67. Progressive neural decline, stage three.\nConsent witnessed twice, as required.\n\nHer son asked again whether she will know she has been mapped. Gave him the usual answer: we don't know yet.\n\n— T.B."
+    },
+    "note_mapping": {
+      "title": "Mapping session log — Theatre 1",
+      "body": "Session 3 of 9. Patient settled after the first emitter pass.\n\nAsked her to hum something familiar during calibration. It steadies the link. She chose a song her mother used to sing.\n\nNext session moved up. She is tiring faster."
+    },
+    "note_continuity": {
+      "title": "Continuity check — 0388",
+      "body": "Thirty days post-mapping.\nResponses consistent with baseline on nine of nine markers.\n\nRecommend the family be told. Recommend they be told carefully.\n\n— T.B."
+    },
+    "protest_flyer": {
+      "title": "Torn flyer",
+      "body": "OUR DEAD ARE NOT DATA\n\nVigil at the Annex gates. Every Thursday, 8 pm.\nBring a candle. Bring their names."
+    },
+    "sidearm_rack": {
+      "title": "Security Post 2",
+      "body": "SIDEARMS ARE FOR STOPPING MALFUNCTIONING AUTONOMICS ONLY.\nSIGN OUT AT THE DESK. RETURN WITH CELLS CHARGED.\n\nThe sign-out sheet below it: nine names, scrawled one under another. No times."
+    }
+  }
+}
