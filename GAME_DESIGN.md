@@ -1,0 +1,197 @@
+# GAME_DESIGN.md — ECHOES OF OBLIVION
+
+*"The world didn't end. It was rewritten."*
+
+Owner: game-director (structure, pillars, chapter table, endings). gameplay-agent fills Systems/Controls; creative-agent fills chapter narrative sections. Edit only your own section.
+
+## Premise
+2187. AETHER, the intelligence that ran civilization, stored human minds through the Echo Protocol. Twenty-three years ago the Silence collapsed everything. Kael Voss wakes in a dead research lab with no memory and an Echo link in his head. Canon details: STORY_BIBLE.md.
+
+## Pillars
+1. **Memory is the mechanic.** Echo abilities reveal, reconstruct and bend the past; the truth is earned, never dumped.
+2. **Responsive third-person action.** Tight movement, readable melee + ranged combat, abilities that combine.
+3. **No clean side.** AETHER, the resistance and Elias Rhen all have understandable motives; choices accumulate as flags, not one final button.
+4. **Every chapter looks different.** Distinct palette and silhouette per chapter, readable at a glance.
+5. **Native, offline, smooth.** 60 FPS at 1080p on the reference Mac (Apple M4), 30 FPS floor on Low.
+
+## Chapters (titles named in the user brief are fixed — Ch1 "The Awakening"; the rest are working titles creative-agent may rename; keep this table in sync)
+| # | Working title | Setting / palette | Gameplay focus | Echo ability unlocked |
+|---|---|---|---|---|
+| 1 | The Awakening | Research lab, cold blue + emergency red | Movement tutorial, first drones, stealth basics, discover the first weapon | Echo Vision |
+| 2 | Drowned District | Rain-soaked city, wet reflections, muted architecture | Ranged weapon, meet Lyra | — |
+| 3 | Static Market | Survivor enclave (hub) | Social hub, side quests, crafting | Machine Override |
+| 4 | The Overgrowth | Forest over ruined tech, sunlight + fog | Traversal, open combat | Phase Dash |
+| 5 | Signal Spire | Vertical relay tower, wind, steel grey | Climb, first major boss | Temporal Shift |
+| 6 | Archive of Voices | Echo archive, warm amber memory-light | Memory puzzles, fragments of Mira | Memory Reconstruction |
+| 7 | The Bastion | Resistance HQ, industrial olive/orange | Selene Ward, trust and betrayal | Neural Shield |
+| 8 | Hollow Coast | Grey shoreline, synthetic settlements | Synthetic survivors revealed, stealth | — |
+| 9 | Rhen's Ascent | Elias Rhen's spire, white/gold | Faction assault, second major boss | Resonance Pulse |
+| 10 | Ground Zero | Site of the Silence, ash and dead light | Kael's role revealed | — |
+| 11 | The Lattice | Inside AETHER: black metal, luminous networks | Ability mastery, abstract arenas | Ability upgrades |
+| 12 | Oblivion | AETHER core, huge abstract structures | Final confrontation, ending resolution | — |
+
+Chapter 1 is the Phase 3 vertical slice (20–40 min).
+
+## Core systems (gameplay-agent details each section as built)
+- Movement: walk/run, sprint + stamina, jump/land, crouch/stealth, dodge/roll, vault, mantle, ledge, swim where designed.
+- Camera: over-the-shoulder SpringArm, collision, shoulder switch, lock-on, aim, FOV/sensitivity, controller.
+- Combat: light/heavy melee combos, block/parry, ranged energy weapon (ammo/reload), hit/hurtboxes, stagger, weak points, armor, one damage formula.
+- Echo abilities (7): Echo Vision, Temporal Shift, Machine Override, Memory Reconstruction, Phase Dash, Neural Shield, Resonance Pulse — Resources with unlock, cost, cooldown, upgrades.
+- Enemy AI: perception (sight + hearing), Idle → Patrol → Suspicious → Investigating → Searching → Alerted → Engaging (+ Retreating, Flanking, Stunned, Disabled), navmesh, group alerts.
+- Progression: XP, skill points, Warrior / Engineer / Echo trees (~30 upgrades), inventory, equipment, crafting parts, memory fragments.
+- Quests, dialogue with subtitles, in-engine cinematics (skippable).
+- Save: versioned, multiple slots, autosave/checkpoints, atomic writes.
+- UI: main menu, HUD, pause, settings (graphics presets, audio, remapping, subtitles, accessibility, difficulty).
+
+## Controls
+| Action | Keyboard/mouse | Controller |
+|---|---|---|
+| Move | WASD | Left stick |
+| Look | Mouse (captured in gameplay) | Right stick |
+| Jump | Space | A |
+| Sprint (hold, drains stamina) | Left Shift | L3 |
+| Crouch (toggle) | C / Left Ctrl | B |
+| Walk (hold) | Left Alt | Partial stick tilt (< 0.6) |
+| Pause (returns to main menu for now) | Esc | Start |
+| Perf overlay | F3 | - |
+
+Menu: arrows/stick + Enter/A (Godot ui_* defaults). Mouse is visible in menus, captured in levels.
+
+## Movement & camera tuning
+All values live in `resources/player/player_tuning.tres` (script `scripts/movement/player_tuning.gd`).
+- Speeds (m/s): walk 2.0, run 4.5 (default), sprint 7.0, crouch 1.8. Ground accel 40, air control 0.4.
+- Jump: velocity 7.5, gravity 24 (about 1.17 m apex, clears 0.8 m crates), coyote 0.1 s, buffer 0.12 s. No jumping while crouched.
+- Stamina (`scripts/movement/stamina.gd`, pure): max 100, drain 25/s while sprinting, regen 20/s after a 1 s delay. At 0 sprint locks until stamina >= 30.
+- Body: capsule 1.8 m standing, 1.1 m crouched, radius 0.35. Standing up is blocked by a ceiling ray (layer 1) over the standing height.
+- Camera: SpringArm3D 3.2 m, 0.5 m right shoulder offset, collides with layer 1 only. Mouse 0.0025 rad/px, stick 3 rad/s, pitch -60 to +70 deg. Eye height 1.6 standing, 1.0 crouched.
+
+## Chapter narrative beats
+Owner: creative-agent. Flags follow STORY_BIBLE.md section 8; reveal limits follow section 7.
+
+### Chapter 1 — The Awakening (Halden Cognitive Annex, beneath Port Calder)
+> Director note (2026-12-14): the user brief requires "Discover the first weapon" in Chapter 1. That overrides "No weapon this chapter" below; creative-agent revises the beats in CRE-2.
+**Length:** ~22–38 min, 11 beats. **Palette:** cold blue key light, slow emergency-red pulse; Echo Vision adds pale cyan residue.
+**Chapter goal:** get out of the Annex. **Ends with:** Echo Vision unlocked, Kael on the surface in the rain.
+**Tone:** quiet, cold, lonely. No other living person. Kael's lines are short, sparse barks (dialogue files come later).
+**Greybox mapping (Phase 1 footprint):** lab room = Stasis Ward (beats 1–2), corridor = Glass Corridor (beat 3), low duct = Crawlway (beat 4). Beats 5–11 need new blockout in Phase 3.
+**Enemies:** Annex maintenance drones (autonomics). Not AETHER-controlled; on lockdown routine. No weapon this chapter: stealth, avoidance, and a rear takedown only.
+**Fail state:** caught by a drone's stun sweep → fade → last checkpoint (each beat start is a checkpoint).
+
+#### Beat 1 — Thaw (~2 min)
+- **Location:** Stasis Ward, Kael's pod.
+- **Objective:** "Get up."
+- **Events:** Pod hatch unseals on emergency power, frost vents. Kael falls out, stands. Camera/look and walk taught by on-screen prompts. Eleven other pods: nine empty and open, two sealed and dark with frosted, unreadable windows.
+- **Learns:** he was in stasis; the place is long abandoned. His pod label reads `VOSS, K. — REVIVE HOLD: AUTHORIZED RELEASE ONLY`, and the hold status shows `RELEASED (REMOTE)`.
+- **Not yet:** who released him, why he was held, that he worked anywhere.
+- **Gameplay:** spawn cinematic (skippable), look + walk prompts, interact prompt on pod label.
+- **Props:** pod with readable label screen; frost decals on floor; a dead clinical cart; wall clock frozen at 03:12.
+- **Flags:** `ch01_awake`.
+
+#### Beat 2 — Frost and Steps (~3 min)
+- **Location:** Stasis Ward.
+- **Objective:** "Find a way out."
+- **Events:** Main door sealed. The door terminal sits on a raised service ledge; run, sprint and jump across the crates to reach it, then cycle the door. The terminal shows `LAST NETWORK SYNC: 23 YEARS 41 DAYS AGO`. Door cycles open.
+- **Learns:** 23 years have passed since everything disconnected.
+- **Not yet:** what disconnected, the word "Silence".
+- **Gameplay:** run, sprint + stamina, jump onto 0.8 m crates, terminal interact.
+- **Props:** wall terminal with sync readout; staff lockers with names worn away; a coffee cup fossilized on a counter.
+- **Flags:** `ch01_ward_exited`.
+
+#### Beat 3 — Glass Corridor (~2 min)
+- **Location:** Corridor with observation windows into dark labs.
+- **Objective:** "Find a way out."
+- **Events:** Halfway down, Kael's link fires involuntarily: screen bleeds pale cyan, translucent figures of staff run past him toward the exit, frozen mid-panic, then gone. A faint hummed four-note figure (M-tune) under the noise. Kael grips his temple: "What was that."
+- **Learns:** something in his head shows him the past; whatever happened here happened all at once.
+- **Not yet:** what the link is called, whose humming it is.
+- **Gameplay:** scripted Echo flicker (trigger volume → post-process + ghost replay + audio sting); movement stays active.
+- **Props:** windows showing labs with chairs overturned toward the doors; emergency arrows on the floor.
+- **Flags:** `ch01_first_flicker`.
+
+#### Beat 4 — The Crawlway (~2 min)
+- **Location:** Corridor bulkhead → low maintenance duct (crouch-only).
+- **Objective:** "Get past the bulkhead."
+- **Events:** Bulkhead sealed. Crouch into the duct. Through a grille Kael sees the first maintenance drone patrol past with a sweeping blue sensor band; prompt teaches staying crouched and still. Exit the duct behind it.
+- **Learns:** the machines are still running and searching.
+- **Not yet:** who controls them (no one).
+- **Gameplay:** crouch toggle, cannot stand in duct, first drone shown non-interactively (patrol path only, cannot detect Kael inside the duct).
+- **Props:** grille with drone light spilling through; cable bundles; a scratched tally of days on the duct wall (someone hid here).
+- **Flags:** `ch01_duct_cleared`.
+
+#### Beat 5 — Records Wing (~4 min, exploration)
+- **Location:** Offices and records room.
+- **Objective:** "Find a way out." Optional: read what's left.
+- **Events:** Free exploration with no enemies. Signage reads `ECHO PROTOCOL — CLINICAL MAPPING`. Readable notes cover patient intake, "mapping sessions", "continuity checks". A torn protest flyer reads "OUR DEAD ARE NOT DATA". In one clinician's office, a child's crayon drawing is pinned to a board: two figures under a big lit tower, the tall one labelled only "DAD".
+- **Learns:** the Annex mapped human minds under something called the Echo Protocol, and people fought over it.
+- **Not yet:** that Echoes still exist; the Lattice; any link between the drawing and Kael (it must stay a stranger's drawing for now).
+- **Gameplay:** interact + readable text UI (note/flyer/drawing), optional-collectible pickup.
+- **Props:** clinical signage, 3–4 readable notes, protest flyer, crayon drawing, a wall of empty patient-file drawers.
+- **Flags:** `frag_ch01_drawing` (optional, read in Ch6).
+
+#### Beat 6 — Service Hall (~5 min, stealth basics)
+- **Location:** Long service hall with carts, crates and parked frames for cover.
+- **Objective:** "Cross the service hall unseen."
+- **Events:** Two drones patrol crossing loops. Sensor band colour shows state (blue patrol, amber suspicious, red alerted). Being seen raises amber, then red; red triggers a stun sweep. Crouching behind cover breaks sight; sprinting makes noise. Prompt offers a rear takedown on an unaware drone (disables it, slow, noisy if the other is near). Exit door at the far end.
+- **Learns:** stealth rules; the drones are reflexes, not hunters (they return to routine after a search).
+- **Not yet:** that AETHER exists behind them.
+- **Gameplay:** drone AI (Patrol, Suspicious, Investigating, Searching, Alerted), sight cone + hearing (sprint/landing noise), crouch reduces visibility/noise, cover geometry, rear takedown context action, stun-sweep fail → checkpoint, state-coloured light on drone.
+- **Props:** carts, crates, deactivated service frames slumped on charging racks; floor scorch where a drone once fired.
+- **Flags:** `ch01_drone_hall_cleared`; `ch01_spotted` (first time any drone reaches Alerted, any beat); `ch01_drones_disabled` +1 per takedown (any beat).
+
+#### Beat 7 — Mapping Theatre (~3 min, set piece)
+- **Location:** Circular theatre around a reclined mapping chair under a ring of dead emitters.
+- **Objective:** "Find a way out." → "Check the chair's terminal."
+- **Events:** Approaching the chair makes the link throb. Audio only: the four-note hum, then a distorted adult voice, too broken to identify: "...stay with the sound..." Kael touches the terminal; emitters wake one by one; the screen runs a calibration and ends on `LINK CALIBRATED. WELCOME BACK.` Pain spike, then clarity. Echo Vision tutorial prompt.
+- **Learns:** his link can be tuned here; something recognizes him ("welcome back").
+- **Not yet:** who wrote that; that he sat here or built this; any child of his.
+- **Gameplay:** in-engine cinematic (skippable), Echo Vision unlock event, ability tutorial prompt.
+- **Props:** mapping chair, emitter ring, terminal with calibration UI, a child-sized headrest pad left on a tray (unremarked).
+- **Flags:** `ch01_echo_vision_unlocked`.
+
+#### Beat 8 — Residue (~3 min, Echo Vision tutorial)
+- **Location:** Theatre exit → records vault door.
+- **Objective:** "Open the vault door."
+- **Events:** Keypad-locked door. Echo Vision shows a residue loop of a clinician (badge: Dr. T. Brenn) keying the code in a hurry; Kael reads it from her hand. Echo Vision also outlines drones through walls in the next area, and machines/interactables in range.
+- **Learns:** Echo Vision replays residue and reveals machines.
+- **Not yet:** how residue is recorded (AETHER's sensors).
+- **Gameplay:** Echo Vision active (toggle, energy cost, cooldown), residue replay (looping translucent figure on an animation path), see-through highlight of drones/interactables, keypad interact with code input.
+- **Props:** keypad, Brenn's residue figure, vault door.
+- **Flags:** `ch01_code_recovered`.
+
+#### Beat 9 — Power (~6 min, stealth + Echo Vision)
+- **Location:** Generator gallery with catwalks, three breaker stations.
+- **Objective:** "Restore power to the freight lift (0/3 breakers)."
+- **Events:** Three drones plus one stationary sentry with a slow sweep. Echo Vision reveals cable runs to each breaker and drone positions. Optional: in a side office, Brenn's audio log on a desk recorder: "If anyone finds this, it wasn't an attack. It just stopped listening. Everything did." Third breaker restores power and the lift answers, but power also wakes the Annex lockdown routine.
+- **Learns:** the collapse was not an attack; "it stopped listening".
+- **Not yet:** what "it" was; the word "Silence"; AETHER.
+- **Gameplay:** multi-objective counter, sentry with fixed sweep, Echo Vision cable highlight, catwalk verticality (jump gaps), audio log playback with subtitles.
+- **Props:** generators, breaker panels, glowing cable runs (Echo Vision only), Brenn's desk recorder, her coat still on the chair.
+- **Flags:** `ch01_power_restored`; `frag_ch01_last_log` (optional, read in Ch2).
+
+#### Beat 10 — Lockdown (~3 min, escape)
+- **Location:** Generator gallery → freight lift shaft.
+- **Objective:** "Reach the freight lift."
+- **Events:** Alarms, doors start sealing on a timer. All drones switch to Searching. Kael sprints a route through closing doors and shaft ledges; Echo Vision shows the open path. He reaches the lift as the last door drops. The lift climbs; a drone follows up the shaft and is crushed by the lift counterweight (scripted, not counted as a takedown).
+- **Learns:** the building itself is trying to keep him in.
+- **Not yet:** —
+- **Gameplay:** timed door sequence, sprint/stamina pressure, jumps across shaft ledges, drones in Searching, lift as moving platform, scripted drone destruction.
+- **Props:** sealing blast doors with warning strobes, lift cage, counterweight.
+- **Flags:** `ch01_lockdown_escaped`.
+
+#### Beat 11 — Surface (~2 min, outro)
+- **Location:** Surface gate above the Annex, Port Calder skyline at night in rain.
+- **Objective:** none (cinematic).
+- **Events:** Gate grinds open onto rain. A flooded, unlit city; one distant tower blinks a slow light (Signal Spire). The link picks up the four-note hum one last time, then a whisper cut to one word: "...find..." Kael: "Find what." He walks into the rain. Chapter end. If `ch01_drones_disabled == 0`, `rel_aether` +1 (silent).
+- **Learns:** the world outside is dead too; someone or something is calling him.
+- **Not yet:** who; the Spire's purpose.
+- **Gameplay:** in-engine cinematic (skippable), chapter-complete save, load Ch2.
+- **Props:** gate, rain, skyline silhouettes, distant blinking tower.
+- **Flags:** `ch01_complete`.
+
+## Endings
+Determined by flags, relationships and discoveries across the whole campaign (conditions in STORY_BIBLE.md).
+| Ending | Summary |
+|---|---|
+| A — Humanity Reborn | AETHER is destroyed; the living rebuild alone. The minds stored in the Echo are lost. |
+| B — The Eternal Echo | Kael joins/preserves AETHER; humanity continues as stored minds; the physical world is left behind. |
+| C — A World Without Gods | Kael rejects AETHER, the resistance and Rhen alike; systems shut down; survivors face an uncertain, free world. |
+| D — The New Dawn (secret) | Requires the full truth (Mira, Kael's past, the synthetic survivors) and earned trust; AETHER and humanity reach coexistence. |

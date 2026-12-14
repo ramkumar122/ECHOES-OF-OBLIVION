@@ -1,0 +1,10 @@
+.godot/
+*.import.tmp
+builds/
+native/bin/
+*.os
+*.o
+.sconsign.dblite
+.DS_Store
+.claude/settings.local.json
+.claude/skills/

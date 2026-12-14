@@ -1,0 +1,66 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/chapters/ch01_lab/ch01_lab_env.tscn" id="3"]
+
+[node name="Ch01Lab" type="Node3D"]
+
+[node name="Geo" type="CSGCombiner3D" parent="."]
+use_collision = true
+collision_layer = 1
+collision_mask = 1
+
+[node name="RoomOuter" type="CSGBox3D" parent="Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+size = Vector3(17, 6, 17)
+
+[node name="RoomInner" type="CSGBox3D" parent="Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+operation = 2
+size = Vector3(16, 4, 16)
+
+[node name="CorrOuter" type="CSGBox3D" parent="Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -18.5)
+size = Vector3(6, 5.5, 21)
+
+[node name="CorrInner" type="CSGBox3D" parent="Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -18)
+operation = 2
+size = Vector3(4, 3.5, 20)
+
+[node name="DoorWall" type="CSGBox3D" parent="Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -8.25)
+size = Vector3(4, 3.5, 0.5)
+
+[node name="Doorway" type="CSGBox3D" parent="Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -8.25)
+operation = 2
+size = Vector3(3, 3, 0.6)
+
+[node name="Duct" type="CSGBox3D" parent="Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, -18)
+size = Vector3(4, 2.3, 4)
+
+[node name="Crate1" type="CSGBox3D" parent="Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.4, -2)
+size = Vector3(0.8, 0.8, 0.8)
+
+[node name="Crate2" type="CSGBox3D" parent="Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0.4, -2)
+size = Vector3(0.8, 0.8, 0.8)
+
+[node name="Crate3" type="CSGBox3D" parent="Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.4, 1)
+size = Vector3(0.8, 0.8, 0.8)
+
+[node name="Crate4" type="CSGBox3D" parent="Geo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.4, 3)
+size = Vector3(0.8, 0.8, 0.8)
+
+[node name="Player" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 4)
+
+[node name="HUD" parent="." instance=ExtResource("2")]
+
+[node name="Env" parent="." instance=ExtResource("3")]
