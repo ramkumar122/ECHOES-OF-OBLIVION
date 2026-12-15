@@ -19,4 +19,4 @@ for imp in $(find "$ROOT/assets/environments" "$ROOT/assets/characters" -name "*
   sed -i '' 's|^import_script/path=.*|import_script/path="res://tools/asset_generation/godot/post_import.gd"|' "$imp"
 done
 "$GODOT" --headless --path "$ROOT" --import 2>&1 | grep -iE "error|warning" || true
-shasum -a 256 "$ROOT"/assets/environments/*/architecture/*.glb
+shasum -a 256 "$ROOT"/assets/environments/*/architecture/*.glb "$ROOT"/assets/environments/*/props/*.glb "$ROOT"/assets/characters/*/*.glb "$ROOT"/assets/weapons/*/*.glb 2>/dev/null

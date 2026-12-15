@@ -1,0 +1,176 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://scripts/chapters/ch01/surface_level.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/chapters/ch01_surface/ch01_surface_env.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://assets/environments/ch01/architecture/ch01_surface_arch.glb" id="5"]
+[ext_resource type="NavigationMesh" path="res://scenes/chapters/ch01_surface/ch01_surface_nav.res" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/chapters/ch01_lab/interactable.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/guardian.tscn" id="8"]
+[ext_resource type="Script" path="res://scripts/gameplay/story_trigger.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/gameplay/door.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/chapters/ch01/surface_ending.gd" id="11"]
+[ext_resource type="Script" path="res://scripts/core/music_zone.gd" id="12"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/ch01_explore.ogg" id="13"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/ch01_combat.ogg" id="14"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/rain_city.ogg" id="15"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/vault_door_open.wav" id="16"]
+
+[sub_resource type="BoxShape3D" id="GateShape"]
+size = Vector3(6, 6, 0.4)
+
+[sub_resource type="BoxMesh" id="GateMesh"]
+size = Vector3(6, 6, 0.4)
+
+[sub_resource type="BoxShape3D" id="EntryShape"]
+size = Vector3(3, 3, 3)
+
+[sub_resource type="BoxShape3D" id="WideShape"]
+size = Vector3(32, 4, 1)
+
+[sub_resource type="BoxShape3D" id="GateTrigShape"]
+size = Vector3(6, 3, 1)
+
+[sub_resource type="BoxShape3D" id="TerraceShape"]
+size = Vector3(24, 4, 1)
+
+[node name="Ch01Surface" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Nav" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("6")
+
+[node name="Arch" parent="Nav" instance=ExtResource("5")]
+
+[node name="Cover" type="CSGCombiner3D" parent="Nav"]
+use_collision = true
+collision_layer = 1
+collision_mask = 1
+
+[node name="Barrier1" type="CSGBox3D" parent="Nav/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -10)
+size = Vector3(3, 1.1, 1)
+
+[node name="Barrier2" type="CSGBox3D" parent="Nav/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.55, -20)
+size = Vector3(3, 1.1, 1)
+
+[node name="Barrier3" type="CSGBox3D" parent="Nav/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.55, -18)
+size = Vector3(3, 1.1, 1)
+
+[node name="Env" parent="." instance=ExtResource("4")]
+
+[node name="MusicZone" type="Node" parent="."]
+script = ExtResource("12")
+explore = ExtResource("13")
+combat = ExtResource("14")
+ambience = ExtResource("15")
+
+[node name="Player" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+
+[node name="HUD" parent="." instance=ExtResource("3")]
+quest_path = "res://resources/quests/ch01_main.json"
+text_path = "res://resources/dialogues/ch01.json"
+
+[node name="Guardian" parent="." instance=ExtResource("8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -28)
+defeated_flag = "ch01_guardian_defeated"
+
+[node name="Locker" parent="." instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0.5, -6)
+prompt = "Take spare sidearm"
+item_id = "energy_pistol"
+hide_if_has_item = "energy_pistol"
+
+[node name="CellDispenser" parent="." instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.5, -20)
+prompt = "Take energy cells"
+item_id = "energy_cell"
+item_count = 6
+
+[node name="Gate" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -35.8)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("10")
+open_flag = "ch01_guardian_defeated"
+slide = Vector3(0, 6, 0)
+open_time = 4.0
+open_sfx = ExtResource("16")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Gate"]
+shape = SubResource("GateShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Gate"]
+mesh = SubResource("GateMesh")
+
+[node name="EntryCheckpoint" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+collision_layer = 128
+collision_mask = 2
+script = ExtResource("9")
+checkpoint_id = "ch01_lockdown_escaped"
+
+[node name="Shape" type="CollisionShape3D" parent="EntryCheckpoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("EntryShape")
+
+[node name="GuardianTrigger" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
+collision_layer = 128
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="GuardianTrigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("WideShape")
+
+[node name="GateCheckpoint" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -33)
+collision_layer = 128
+collision_mask = 2
+script = ExtResource("9")
+checkpoint_id = "ch01_guardian_defeated"
+
+[node name="Shape" type="CollisionShape3D" parent="GateCheckpoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("GateTrigShape")
+
+[node name="EndingTrigger" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -50)
+collision_layer = 128
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="EndingTrigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("TerraceShape")
+
+[node name="EndingCinematic" type="Node3D" parent="."]
+script = ExtResource("11")
+done_flag = "pk_ch01_cine_surface"
+sequence_id = "surface"
+
+[node name="Camera3D" type="Camera3D" parent="EndingCinematic"]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="EndingCinematic"]
+
+[node name="Fade" type="CanvasLayer" parent="EndingCinematic"]
+layer = 90
+
+[node name="Trace" type="ColorRect" parent="EndingCinematic/Fade"]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.1, 0.8, 0.9, 1)
+
+[node name="Black" type="ColorRect" parent="EndingCinematic/Fade"]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

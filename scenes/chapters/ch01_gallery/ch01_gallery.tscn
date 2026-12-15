@@ -1,0 +1,667 @@
+[gd_scene load_steps=85 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/chapters/ch01_gallery/ch01_gallery_env.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://assets/environments/ch01/architecture/ch01_gallery_arch.glb" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/maintenance_drone.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/gameplay/interactable.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/gameplay/door.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/gameplay/story_trigger.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/gameplay/lift.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/gameplay/echo_reveal.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/gameplay/timed_sequence.gd" id="11"]
+[ext_resource type="Script" path="res://scripts/chapters/ch01/gallery_power.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/chapters/ch01/gallery_shaft.gd" id="13"]
+[ext_resource type="NavigationMesh" path="res://scenes/chapters/ch01_gallery/ch01_gallery_nav.res" id="14"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/alarm_loop.ogg" id="15"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/breaker_on.wav" id="16"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/blast_door_close.wav" id="17"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/lift_loop.wav" id="18"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/lift_stop.wav" id="19"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/drone_destroyed.wav" id="20"]
+
+[sub_resource type="StandardMaterial3D" id="grey"]
+albedo_color = Color(0.25, 0.27, 0.3, 1)
+
+[sub_resource type="StandardMaterial3D" id="cyan"]
+albedo_color = Color(0.1, 0.3, 0.35, 1)
+emission_enabled = true
+emission = Color(0.1, 0.8, 0.9, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="StandardMaterial3D" id="cable"]
+albedo_color = Color(0.1, 0.3, 0.35, 1)
+emission_enabled = true
+emission = Color(0.2, 0.9, 1, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.12, 0.12, 0.14, 1)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(4, 6, 4)
+
+[sub_resource type="BoxMesh" id="m1"]
+size = Vector3(4, 6, 4)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(4, 6, 4)
+
+[sub_resource type="BoxMesh" id="m2"]
+size = Vector3(4, 6, 4)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(4, 6, 4)
+
+[sub_resource type="BoxMesh" id="m3"]
+size = Vector3(4, 6, 4)
+
+[sub_resource type="BoxShape3D" id="s4"]
+size = Vector3(1, 6, 1)
+
+[sub_resource type="BoxMesh" id="m4"]
+size = Vector3(1, 6, 1)
+
+[sub_resource type="BoxShape3D" id="s5"]
+size = Vector3(4, 3, 1)
+
+[sub_resource type="BoxMesh" id="m5"]
+size = Vector3(4, 3, 1)
+
+[sub_resource type="BoxShape3D" id="s6"]
+size = Vector3(1.5, 3, 1)
+
+[sub_resource type="BoxMesh" id="m6"]
+size = Vector3(1.5, 3, 1)
+
+[sub_resource type="BoxShape3D" id="s7"]
+size = Vector3(0.8, 1.2, 0.6)
+
+[sub_resource type="BoxMesh" id="m7"]
+size = Vector3(0.8, 1.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="s8"]
+size = Vector3(0.8, 1.2, 0.6)
+
+[sub_resource type="BoxMesh" id="m8"]
+size = Vector3(0.8, 1.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="s9"]
+size = Vector3(0.8, 1.2, 0.6)
+
+[sub_resource type="BoxMesh" id="m9"]
+size = Vector3(0.8, 1.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="s10"]
+size = Vector3(0.6, 0.8, 0.5)
+
+[sub_resource type="BoxMesh" id="m10"]
+size = Vector3(0.6, 0.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="s11"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxMesh" id="m11"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="s12"]
+size = Vector3(3, 3.5, 0.3)
+
+[sub_resource type="BoxMesh" id="m12"]
+size = Vector3(3, 3.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="s13"]
+size = Vector3(3, 3.5, 0.3)
+
+[sub_resource type="BoxMesh" id="m13"]
+size = Vector3(3, 3.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="s14"]
+size = Vector3(3, 3.5, 0.3)
+
+[sub_resource type="BoxMesh" id="m14"]
+size = Vector3(3, 3.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="s15"]
+size = Vector3(12.12, 0.04, 0.12)
+
+[sub_resource type="BoxMesh" id="m15"]
+size = Vector3(12.12, 0.04, 0.12)
+
+[sub_resource type="BoxShape3D" id="s16"]
+size = Vector3(0.12, 0.04, 19.12)
+
+[sub_resource type="BoxMesh" id="m16"]
+size = Vector3(0.12, 0.04, 19.12)
+
+[sub_resource type="BoxShape3D" id="s17"]
+size = Vector3(5.12, 0.04, 0.12)
+
+[sub_resource type="BoxMesh" id="m17"]
+size = Vector3(5.12, 0.04, 0.12)
+
+[sub_resource type="BoxShape3D" id="s18"]
+size = Vector3(2.62, 0.04, 0.12)
+
+[sub_resource type="BoxMesh" id="m18"]
+size = Vector3(2.62, 0.04, 0.12)
+
+[sub_resource type="BoxShape3D" id="s19"]
+size = Vector3(0.12, 0.04, 23.12)
+
+[sub_resource type="BoxMesh" id="m19"]
+size = Vector3(0.12, 0.04, 23.12)
+
+[sub_resource type="BoxShape3D" id="s20"]
+size = Vector3(34.12, 0.04, 0.12)
+
+[sub_resource type="BoxMesh" id="m20"]
+size = Vector3(34.12, 0.04, 0.12)
+
+[sub_resource type="BoxShape3D" id="s21"]
+size = Vector3(0.12, 0.04, 7.12)
+
+[sub_resource type="BoxMesh" id="m21"]
+size = Vector3(0.12, 0.04, 7.12)
+
+[sub_resource type="BoxShape3D" id="s22"]
+size = Vector3(0.12, 0.04, 7.62)
+
+[sub_resource type="BoxMesh" id="m22"]
+size = Vector3(0.12, 0.04, 7.62)
+
+[sub_resource type="BoxShape3D" id="s23"]
+size = Vector3(0.8, 0.5, 0.8)
+
+[sub_resource type="BoxMesh" id="m23"]
+size = Vector3(0.8, 0.5, 0.8)
+
+[sub_resource type="BoxShape3D" id="s24"]
+size = Vector3(1.4, 2.5, 1.4)
+
+[sub_resource type="BoxMesh" id="m24"]
+size = Vector3(1.4, 2.5, 1.4)
+
+[sub_resource type="BoxShape3D" id="s25"]
+size = Vector3(3, 0.3, 3)
+
+[sub_resource type="BoxMesh" id="m25"]
+size = Vector3(3, 0.3, 3)
+
+[sub_resource type="BoxShape3D" id="s26"]
+size = Vector3(0.1, 1.2, 3)
+
+[sub_resource type="BoxMesh" id="m26"]
+size = Vector3(0.1, 1.2, 3)
+
+[sub_resource type="BoxShape3D" id="s27"]
+size = Vector3(3, 1.2, 0.1)
+
+[sub_resource type="BoxMesh" id="m27"]
+size = Vector3(3, 1.2, 0.1)
+
+[sub_resource type="BoxShape3D" id="s28"]
+size = Vector3(3, 1.2, 0.1)
+
+[sub_resource type="BoxMesh" id="m28"]
+size = Vector3(3, 1.2, 0.1)
+
+[sub_resource type="BoxShape3D" id="s29"]
+size = Vector3(0.1, 1.2, 3)
+
+[sub_resource type="BoxMesh" id="m29"]
+size = Vector3(0.1, 1.2, 3)
+
+[sub_resource type="BoxShape3D" id="s30"]
+size = Vector3(2.4, 2.2, 2.4)
+
+[sub_resource type="BoxMesh" id="m30"]
+size = Vector3(2.4, 2.2, 2.4)
+
+[node name="Ch01Gallery" type="Node3D"]
+
+[node name="Nav" parent="." type="NavigationRegion3D"]
+navigation_mesh = ExtResource("14")
+
+[node name="Arch" parent="Nav" instance=ExtResource("4")]
+
+[node name="Gen1" parent="Nav" type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -6, 3, -18)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" parent="Nav/Gen1" type="CollisionShape3D"]
+shape = SubResource("s1")
+
+[node name="Mesh" type="MeshInstance3D" parent="Nav/Gen1"]
+mesh = SubResource("m1")
+surface_material_override/0 = SubResource("grey")
+
+[node name="Gen2" parent="Nav" type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 6, 3, -24)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" parent="Nav/Gen2" type="CollisionShape3D"]
+shape = SubResource("s2")
+
+[node name="Mesh" type="MeshInstance3D" parent="Nav/Gen2"]
+mesh = SubResource("m2")
+surface_material_override/0 = SubResource("grey")
+
+[node name="Gen3" parent="Nav" type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -4, 3, -34)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" parent="Nav/Gen3" type="CollisionShape3D"]
+shape = SubResource("s3")
+
+[node name="Mesh" type="MeshInstance3D" parent="Nav/Gen3"]
+mesh = SubResource("m3")
+surface_material_override/0 = SubResource("grey")
+
+[node name="SentryPillar" parent="Nav" type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 0, 3, -26)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" parent="Nav/SentryPillar" type="CollisionShape3D"]
+shape = SubResource("s4")
+
+[node name="Mesh" type="MeshInstance3D" parent="Nav/SentryPillar"]
+mesh = SubResource("m4")
+surface_material_override/0 = SubResource("grey")
+
+[node name="Player" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 0, 0.02, 0)
+
+[node name="HUD" parent="." instance=ExtResource("2")]
+quest_path = "res://resources/quests/ch01_main.json"
+text_path = "res://resources/dialogues/ch01.json"
+
+[node name="Env" parent="." instance=ExtResource("3")]
+
+[node name="StartCheckpoint" parent="." type="Area3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 0, 0.02, 0)
+collision_layer = 128
+collision_mask = 2
+script = ExtResource("8")
+set_flag = "ch01_code_recovered"
+checkpoint_id = "ch01_code_recovered"
+
+[node name="Shape" parent="StartCheckpoint" type="CollisionShape3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 0, 1.5, 0)
+shape = SubResource("s5")
+
+[node name="B3Checkpoint" parent="." type="Area3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 17, 4.52, -10)
+collision_layer = 128
+collision_mask = 0
+script = ExtResource("8")
+checkpoint_id = "ch01_power_restored"
+
+[node name="Shape" parent="B3Checkpoint" type="CollisionShape3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 0, 1.5, 0)
+shape = SubResource("s6")
+
+[node name="Breaker1" parent="." type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -17.5, 0.6, -24)
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("6")
+prompt = "Throw breaker"
+set_flag = "pk_ch01_breaker_1"
+add_flag = "ch01_breakers_on"
+sfx = ExtResource("16")
+
+[node name="CollisionShape3D" parent="Breaker1" type="CollisionShape3D"]
+shape = SubResource("s7")
+
+[node name="Mesh" type="MeshInstance3D" parent="Breaker1"]
+mesh = SubResource("m7")
+surface_material_override/0 = SubResource("cyan")
+
+[node name="Breaker2" parent="." type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -17, 5.1, -38)
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("6")
+prompt = "Throw breaker"
+set_flag = "pk_ch01_breaker_2"
+add_flag = "ch01_breakers_on"
+sfx = ExtResource("16")
+
+[node name="CollisionShape3D" parent="Breaker2" type="CollisionShape3D"]
+shape = SubResource("s8")
+
+[node name="Mesh" type="MeshInstance3D" parent="Breaker2"]
+mesh = SubResource("m8")
+surface_material_override/0 = SubResource("cyan")
+
+[node name="Breaker3" parent="." type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 17, 5.1, -12)
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("6")
+prompt = "Throw breaker"
+set_flag = "pk_ch01_breaker_3"
+add_flag = "ch01_breakers_on"
+sfx = ExtResource("16")
+
+[node name="CollisionShape3D" parent="Breaker3" type="CollisionShape3D"]
+shape = SubResource("s9")
+
+[node name="Mesh" type="MeshInstance3D" parent="Breaker3"]
+mesh = SubResource("m9")
+surface_material_override/0 = SubResource("cyan")
+
+[node name="Recorder" parent="." type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 23.2, 0.4, -25)
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("6")
+prompt = "Play recorder"
+set_flag = "frag_ch01_last_log"
+dialogue_seq = "brenn_log"
+
+[node name="CollisionShape3D" parent="Recorder" type="CollisionShape3D"]
+shape = SubResource("s10")
+
+[node name="Mesh" type="MeshInstance3D" parent="Recorder"]
+mesh = SubResource("m10")
+surface_material_override/0 = SubResource("cyan")
+
+[node name="CellPickup" parent="." type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -12, 0.3, -8)
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("6")
+prompt = "Take energy cells"
+item_id = "energy_cell"
+item_count = 6
+set_flag = "pk_ch01_gallery_cell_1"
+consume = true
+
+[node name="CollisionShape3D" parent="CellPickup" type="CollisionShape3D"]
+shape = SubResource("s11")
+
+[node name="Mesh" type="MeshInstance3D" parent="CellPickup"]
+mesh = SubResource("m11")
+surface_material_override/0 = SubResource("cyan")
+
+[node name="BlastDoor1" parent="." type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 0, -1.85, -50)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("7")
+slide = Vector3(0, -3.6, 0)
+close_sfx = ExtResource("17")
+
+[node name="CollisionShape3D" parent="BlastDoor1" type="CollisionShape3D"]
+shape = SubResource("s12")
+
+[node name="Mesh" type="MeshInstance3D" parent="BlastDoor1"]
+mesh = SubResource("m12")
+surface_material_override/0 = SubResource("dark")
+
+[node name="BlastDoor2" parent="." type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 0, -1.85, -58)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("7")
+slide = Vector3(0, -3.6, 0)
+close_sfx = ExtResource("17")
+
+[node name="CollisionShape3D" parent="BlastDoor2" type="CollisionShape3D"]
+shape = SubResource("s13")
+
+[node name="Mesh" type="MeshInstance3D" parent="BlastDoor2"]
+mesh = SubResource("m13")
+surface_material_override/0 = SubResource("dark")
+
+[node name="BlastDoor3" parent="." type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 0, -1.85, -66)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("7")
+slide = Vector3(0, -3.6, 0)
+close_sfx = ExtResource("17")
+
+[node name="CollisionShape3D" parent="BlastDoor3" type="CollisionShape3D"]
+shape = SubResource("s14")
+
+[node name="Mesh" type="MeshInstance3D" parent="BlastDoor3"]
+mesh = SubResource("m14")
+surface_material_override/0 = SubResource("dark")
+
+[node name="PatrolA" parent="." type="Node3D"]
+
+[node name="P1" parent="PatrolA" type="Marker3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -11, 0, -12)
+
+[node name="P2" parent="PatrolA" type="Marker3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -2.5, 0, -12)
+
+[node name="P3" parent="PatrolA" type="Marker3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -2.5, 0, -22.5)
+
+[node name="P4" parent="PatrolA" type="Marker3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -11, 0, -22.5)
+
+[node name="PatrolB" parent="." type="Node3D"]
+
+[node name="P1" parent="PatrolB" type="Marker3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 2.5, 0, -19)
+
+[node name="P2" parent="PatrolB" type="Marker3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 10.5, 0, -19)
+
+[node name="P3" parent="PatrolB" type="Marker3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 10.5, 0, -29)
+
+[node name="P4" parent="PatrolB" type="Marker3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 2.5, 0, -29)
+
+[node name="PatrolC" parent="." type="Node3D"]
+
+[node name="P1" parent="PatrolC" type="Marker3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -17, 4.5, -18)
+
+[node name="P2" parent="PatrolC" type="Marker3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -17, 4.5, -40)
+
+[node name="Drone1" parent="." instance=ExtResource("5")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -11, 0, -12)
+patrol_path = NodePath("../PatrolA")
+persist_flag = "pk_ch01_gallery_drone_1"
+takedown_flag = "ch01_drones_disabled"
+spotted_flag = "ch01_spotted"
+
+[node name="Drone2" parent="." instance=ExtResource("5")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 2.5, 0, -19)
+patrol_path = NodePath("../PatrolB")
+persist_flag = "pk_ch01_gallery_drone_2"
+takedown_flag = "ch01_drones_disabled"
+spotted_flag = "ch01_spotted"
+
+[node name="Drone3" parent="." instance=ExtResource("5")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -17, 4.5, -18)
+patrol_path = NodePath("../PatrolC")
+persist_flag = "pk_ch01_gallery_drone_3"
+takedown_flag = "ch01_drones_disabled"
+spotted_flag = "ch01_spotted"
+
+[node name="Sentry" parent="." instance=ExtResource("5")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 6, -26)
+persist_flag = "pk_ch01_gallery_sentry"
+takedown_flag = "ch01_drones_disabled"
+spotted_flag = "ch01_spotted"
+stationary = true
+
+[node name="CableB1" parent="." type="Node3D"]
+script = ExtResource("10")
+
+[node name="Strip0" type="MeshInstance3D" parent="CableB1"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -6.0, 0.03, -5.0)
+mesh = SubResource("m15")
+surface_material_override/0 = SubResource("cable")
+
+[node name="Strip1" type="MeshInstance3D" parent="CableB1"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -12.0, 0.03, -14.5)
+mesh = SubResource("m16")
+surface_material_override/0 = SubResource("cable")
+
+[node name="Strip2" type="MeshInstance3D" parent="CableB1"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -14.5, 0.03, -24.0)
+mesh = SubResource("m17")
+surface_material_override/0 = SubResource("cable")
+
+[node name="CableB2" parent="." type="Node3D"]
+script = ExtResource("10")
+
+[node name="Strip0" type="MeshInstance3D" parent="CableB2"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -15.75, 4.53, -15.0)
+mesh = SubResource("m18")
+surface_material_override/0 = SubResource("cable")
+
+[node name="Strip1" type="MeshInstance3D" parent="CableB2"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -17.0, 4.53, -26.5)
+mesh = SubResource("m19")
+surface_material_override/0 = SubResource("cable")
+
+[node name="CableB3" parent="." type="Node3D"]
+script = ExtResource("10")
+
+[node name="Strip0" type="MeshInstance3D" parent="CableB3"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 0.0, 4.53, -30.0)
+mesh = SubResource("m20")
+surface_material_override/0 = SubResource("cable")
+
+[node name="Strip1" type="MeshInstance3D" parent="CableB3"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 17.0, 4.53, -26.5)
+mesh = SubResource("m21")
+surface_material_override/0 = SubResource("cable")
+
+[node name="Strip2" type="MeshInstance3D" parent="CableB3"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 17.0, 4.53, -15.75)
+mesh = SubResource("m22")
+surface_material_override/0 = SubResource("cable")
+
+[node name="Shaft" parent="." type="Node3D"]
+script = ExtResource("13")
+lift = NodePath("../Lift")
+chaser = NodePath("Chaser")
+counterweight = NodePath("Counterweight")
+gate = NodePath("../Lift/Gate")
+destroyed_sfx = ExtResource("20")
+
+[node name="Chaser" parent="Shaft" type="Node3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -3.7, 0, -78.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Shaft/Chaser"]
+mesh = SubResource("m23")
+surface_material_override/0 = SubResource("grey")
+
+[node name="Counterweight" parent="Shaft" type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -3.7, 30, -78.5)
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape3D" parent="Shaft/Counterweight" type="CollisionShape3D"]
+shape = SubResource("s24")
+
+[node name="Mesh" type="MeshInstance3D" parent="Shaft/Counterweight"]
+mesh = SubResource("m24")
+surface_material_override/0 = SubResource("dark")
+
+[node name="Lift" parent="." type="AnimatableBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 0, 2.25, -78.5)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("9")
+travel = Vector3(0, 24, 0)
+duration = 12.0
+start_flag = "ch01_lockdown_escaped"
+loop_sfx = ExtResource("18")
+stop_sfx = ExtResource("19")
+
+[node name="CollisionShape3D" parent="Lift" type="CollisionShape3D"]
+shape = SubResource("s25")
+
+[node name="Mesh" type="MeshInstance3D" parent="Lift"]
+mesh = SubResource("m25")
+surface_material_override/0 = SubResource("grey")
+
+[node name="WallW" parent="Lift" type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -1.45, 0.75, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" parent="Lift/WallW" type="CollisionShape3D"]
+shape = SubResource("s26")
+
+[node name="Mesh" type="MeshInstance3D" parent="Lift/WallW"]
+mesh = SubResource("m26")
+surface_material_override/0 = SubResource("grey")
+
+[node name="WallN" parent="Lift" type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 0, 0.75, -1.45)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" parent="Lift/WallN" type="CollisionShape3D"]
+shape = SubResource("s27")
+
+[node name="Mesh" type="MeshInstance3D" parent="Lift/WallN"]
+mesh = SubResource("m27")
+surface_material_override/0 = SubResource("grey")
+
+[node name="WallS" parent="Lift" type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 0, 0.75, 1.45)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" parent="Lift/WallS" type="CollisionShape3D"]
+shape = SubResource("s28")
+
+[node name="Mesh" type="MeshInstance3D" parent="Lift/WallS"]
+mesh = SubResource("m28")
+surface_material_override/0 = SubResource("grey")
+
+[node name="Gate" parent="Lift" type="StaticBody3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 1.45, 0.75, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape3D" parent="Lift/Gate" type="CollisionShape3D"]
+shape = SubResource("s29")
+
+[node name="Mesh" type="MeshInstance3D" parent="Lift/Gate"]
+mesh = SubResource("m29")
+surface_material_override/0 = SubResource("grey")
+
+[node name="BoardTrigger" parent="Lift" type="Area3D"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 0, 1.2, 0)
+collision_layer = 128
+collision_mask = 2
+script = ExtResource("8")
+set_flag = "ch01_lockdown_escaped"
+dialogue_seq = "lift_ride"
+
+[node name="Shape" parent="Lift/BoardTrigger" type="CollisionShape3D"]
+shape = SubResource("s30")
+
+[node name="Power" parent="." type="Node"]
+script = ExtResource("12")
+doors = Array[NodePath]([NodePath("../BlastDoor1"), NodePath("../BlastDoor2"), NodePath("../BlastDoor3")])
+
+[node name="Lockdown" parent="." type="Node"]
+script = ExtResource("11")
+start_flag = "ch01_power_restored"
+end_flag = "ch01_lockdown_escaped"
+duration = 43.0
+doors = Array[NodePath]([NodePath("../BlastDoor1"), NodePath("../BlastDoor2"), NodePath("../BlastDoor3")])
+close_times = PackedFloat32Array(30, 32, 34)
+alarm_sfx = ExtResource("15")

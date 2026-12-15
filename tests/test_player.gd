@@ -6,6 +6,8 @@ var lab: Node
 var p: CharacterBody3D
 
 func _setup() -> void:
+	tree.root.get_node("GameState").new_game()
+	tree.root.get_node("GameState").set_flag("ch01_awake") # not a New Game: skip the opening cinematic (it locks controls)
 	lab = (load(LAB) as PackedScene).instantiate()
 	tree.root.add_child(lab)
 	p = lab.get_node("Player")
@@ -58,6 +60,8 @@ func test_cannot_stand_in_duct() -> void:
 	ev.action = "crouch"
 	ev.pressed = true
 	Input.parse_input_event(ev)
+	await tree.process_frame # input is flushed per idle frame, not per physics frame
+	await tree.process_frame
 	await _frames(2)
 	check(p.crouching, "crouched")
 	p.global_position = Vector3(0, 0.02, -18)
