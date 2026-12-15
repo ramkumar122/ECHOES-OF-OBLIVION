@@ -38,10 +38,13 @@ var _mat: StandardMaterial3D
 var _beam_time := 0.0
 var _base_yaw := 0.0
 var _clock := 0.0
+var _hum: AudioStreamPlayer3D
+var _sfx: AudioStreamPlayer3D
 
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _light: OmniLight3D = $StateLight
 @onready var _beam: MeshInstance3D = $Beam
+@onready var _beam_origin: Node3D = $Model.find_child("BeamOrigin", true, false)
 
 func _ready() -> void:
 	logic = Logic.new(tuning)
@@ -50,7 +53,10 @@ func _ready() -> void:
 	health = tuning.max_health
 	_mat = StandardMaterial3D.new()
 	_mat.emission_enabled = true
-	$Eye.material_override = _mat
+	$Model.find_child("Eye", true, false).material_override = _mat
+	$Model.find_child("StateLight", true, false).material_override = _mat
+	_hum = _player3d("drone_hum_loop")
+	_sfx = _player3d("")
 	var path := get_node_or_null(patrol_path)
 	if path:
 		for c in path.get_children():
@@ -59,7 +65,21 @@ func _ready() -> void:
 	_perc_timer = fposmod(global_position.x * 0.37 + global_position.z * 0.53, tuning.perception_interval) # staggers drones, deterministic
 	if persist_flag != "" and GameState.get_flag(persist_flag):
 		logic.disable() # already counted before the checkpoint save
+	if not is_disabled():
+		_hum.play()
 	_apply_light()
+
+func _player3d(sfx: String) -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	p.bus = "SFX"
+	if sfx != "":
+		p.stream = load("res://assets/audio/sfx/%s.wav" % sfx)
+	add_child(p)
+	return p
+
+func _play(sfx: String) -> void:
+	_sfx.stream = load("res://assets/audio/sfx/%s.wav" % sfx)
+	_sfx.play()
 
 func is_disabled() -> bool:
 	return logic.state == S.DISABLED
@@ -202,6 +222,7 @@ func _engage(dt: float, player: Node3D) -> void:
 	if _charge < 0.0:
 		if _cooldown <= 0.0:
 			_charge = 0.0
+			_play("drone_beam_charge")
 		return
 	_charge += dt
 	_light.light_energy = 1.0 + 3.0 * absf(sin(_charge * 20.0)) # flicker = telegraph
@@ -213,12 +234,13 @@ func _engage(dt: float, player: Node3D) -> void:
 func _fire(player: Node3D) -> void:
 	var eye: Vector3 = global_position + Vector3.UP * tuning.hover_height
 	var chest: Vector3 = player.global_position + Vector3.UP * (0.6 if player.get("crouching") == true else 1.0)
+	_play("drone_beam_fire")
 	var q := PhysicsRayQueryParameters3D.create(eye, chest, 1)
-	var dist := eye.distance_to(chest)
 	if get_world_3d().direct_space_state.intersect_ray(q).is_empty() and player.has_method("take_damage"):
 		player.take_damage(tuning.beam_damage, self)
-	_beam.global_transform = Transform3D(Basis.looking_at(chest - eye, Vector3.UP), eye.lerp(chest, 0.5))
-	_beam.scale = Vector3(1, 1, dist)
+	var from := _beam_origin.global_position # visual starts at the emitter, damage ray stays eye->chest
+	_beam.global_transform = Transform3D(Basis.looking_at(chest - from, Vector3.UP), from.lerp(chest, 0.5))
+	_beam.scale = Vector3(1, 1, from.distance_to(chest))
 	_beam_time = 0.1
 
 func _face(pos: Vector3, dt: float) -> void:
@@ -239,6 +261,7 @@ func _on_state_changed(old: int, new: int) -> void:
 	_charge = -1.0
 	_apply_light()
 	if new == S.ALERTED:
+		_play("drone_alert")
 		if spotted_flag != "":
 			GameState.set_flag(spotted_flag)
 		if not _relaying:
@@ -247,6 +270,9 @@ func _on_state_changed(old: int, new: int) -> void:
 					d.receive_alert(logic.last_known)
 	elif new == S.DISABLED:
 		velocity = Vector3.ZERO
+		if _hum.playing: # a drone that spawns already down stays silent
+			_play("drone_destroyed")
+		_hum.stop()
 		disabled.emit()
 	state_changed.emit(old, new)
 

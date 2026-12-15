@@ -1,14 +1,37 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=9 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/characters/kael/kael.glb" id="1"]
-[ext_resource type="Script" path="res://assets/characters/loop_clips.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/characters/kael/kael.glb" id="glb"]
+[ext_resource type="Script" path="res://assets/characters/loop_clips.gd" id="scr"]
+[ext_resource type="Material" path="res://assets/characters/kael/kael_boots.tres" id="m_kael_boots"]
+[ext_resource type="Material" path="res://assets/characters/kael/kael_cloth.tres" id="m_kael_cloth"]
+[ext_resource type="Material" path="res://assets/characters/kael/kael_eye.tres" id="m_kael_eye"]
+[ext_resource type="Material" path="res://assets/characters/kael/kael_hair.tres" id="m_kael_hair"]
+[ext_resource type="Material" path="res://assets/characters/kael/kael_implant.tres" id="m_kael_implant"]
+[ext_resource type="Material" path="res://assets/characters/kael/kael_skin.tres" id="m_kael_skin"]
 
-[node name="Kael" instance=ExtResource("1")]
-script = ExtResource("2")
+[node name="Kael" instance=ExtResource("glb")]
+script = ExtResource("scr")
 
-[node name="RightHand" type="BoneAttachment3D" parent="Kael/Skeleton3D" index="0"]
-bone_name = "Hand_R"
+[node name="Body" parent="Skeleton/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_kael_skin")
 
-[node name="Grip" type="Node3D" parent="Kael/Skeleton3D/RightHand"]
-transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0.05, 0)
+[node name="Clothes" parent="Skeleton/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_kael_cloth")
 
+[node name="Boots" parent="Skeleton/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_kael_boots")
+
+[node name="Hair" parent="Skeleton/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_kael_hair")
+
+[node name="Eyes" parent="Skeleton/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_kael_eye")
+
+[node name="ImplantPort" parent="Skeleton/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_kael_implant")
+
+[node name="RightHand" type="BoneAttachment3D" parent="Skeleton/Skeleton3D"]
+bone_name = "hand_r"
+
+[node name="Grip" type="Node3D" parent="Skeleton/Skeleton3D/RightHand"]
+transform = Transform3D(0.655563, 0.459276, -0.599418, 0.154053, -0.858430, -0.489249, -0.739259, 0.228392, -0.633508, 0, 0.05, 0)

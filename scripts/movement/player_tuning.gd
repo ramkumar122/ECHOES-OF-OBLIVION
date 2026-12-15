@@ -54,3 +54,12 @@ extends Resource
 @export var interact_range := 2.0
 @export var interact_min_dot := 0.3 ## min facing dot to count as "in front"
 @export var interact_poll := 0.1 ## s between prompt scans
+
+@export_group("Presentation")
+@export var footstep_stride := 1.7 ## metres per footstep sound
+@export var crouch_step_db := -9.0
+@export var land_anim_time := 0.3
+@export var hit_anim_time := 0.35
+@export var muzzle_flash_time := 0.05
+@export var implant_glow_color := Color(0.2, 0.9, 1.0)
+@export var implant_glow_energy := 3.0 ## kael_implant emission while Echo Vision is on

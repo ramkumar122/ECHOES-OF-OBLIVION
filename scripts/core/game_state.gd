@@ -15,6 +15,11 @@ var scene_path := ""
 var checkpoint_id := ""
 var save_dir := "user://saves"
 
+func _init() -> void: # tests launch child processes with `-- --save-dir=user://x` so they never touch the real save
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--save-dir="):
+			save_dir = a.substr(11)
+
 func new_game() -> void:
 	flags = {}
 	inventory = {}

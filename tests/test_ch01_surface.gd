@@ -120,3 +120,32 @@ func test_ending_cinematic_skip_completes() -> void:
 	check(gs.get_flag("pk_ch01_cine_surface") and gs.get_flag("ch01_complete"), "skip sets done flag and completes chapter")
 	check(lv.get_node("Player").controls_enabled, "controls restored")
 	await _free(lv)
+
+func test_props_in_place_and_gate_blocks_full_width() -> void:
+	var lv := await _setup_level()
+	for n in ["BarrierLow1", "BarrierLow2", "CoverSlab", "BarrierSteel1", "LockerProp", "DispenserProp", "LiftCage", "DebrisA"]:
+		check(lv.get_node("Nav/Props").has_node(n), "prop " + n)
+	for i in 3:
+		await tree.physics_frame
+	var space: PhysicsDirectSpaceState3D = lv.get_world_3d().direct_space_state
+	for x in [-2.5, 0.0, 2.5]:
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, 1, -30), Vector3(x, 1, -40), 1))
+		check(not hit.is_empty() and hit.position.z > -36.2, "closed gate blocks x=%s" % x)
+	lv.guardian.logic.hurt(0.0)
+	gs.set_flag("ch01_guardian_defeated")
+	for i in 3:
+		await tree.physics_frame
+	var open := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(0, 1, -30), Vector3(0, 1, -40), 1))
+	check(open.is_empty(), "open gate lets the player through")
+	await _free(lv)
+
+func test_guardian_paths_around_cover() -> void:
+	var lv := await _setup_level()
+	for i in 15:
+		await tree.physics_frame
+	var map: RID = lv.get_node("Nav").get_navigation_map()
+	var path := NavigationServer3D.map_get_path(map, Vector3(0, 0.1, -8), Vector3(0, 0.1, -13), true)
+	check(path.size() > 2 and path[path.size() - 1].distance_to(Vector3(0, 0.1, -13)) < 1.0, "path bends round the low barrier at (0,-10)")
+	for pt in path:
+		check(not (absf(pt.x) < 1.5 and absf(pt.z + 10.0) < 0.5), "waypoint not inside the barrier")
+	await _free(lv)

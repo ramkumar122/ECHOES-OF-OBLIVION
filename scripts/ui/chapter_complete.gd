@@ -12,6 +12,7 @@ func _ready() -> void:
 	%Title.text = title.to_upper() + "\nCOMPLETE"
 	%Stats.text = stats_text()
 	%ToMenu.pressed.connect(func(): Flow.to_menu(get_tree()))
+	UiSound.wire(self)
 	%ToMenu.grab_focus()
 
 func stats_text() -> String:

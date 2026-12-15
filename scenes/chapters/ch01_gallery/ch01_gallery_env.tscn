@@ -1,23 +1,544 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/music_zone.gd" id="zone"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/ch01_explore.ogg" id="ex"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/ch01_combat.ogg" id="co"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/gallery_machinery.ogg" id="am"]
 
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
-background_color = Color(0.02, 0.02, 0.025, 1)
+background_color = Color(0.015, 0.016, 0.02, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.5, 0.45, 0.35, 1)
-ambient_light_energy = 0.3
+ambient_light_color = Color(0.45, 0.5, 0.55, 1)
+ambient_light_energy = 0.12
 tonemap_mode = 3
+tonemap_exposure = 0.95
+glow_enabled = true
+glow_intensity = 0.2
+glow_bloom = 0.0
+glow_hdr_threshold = 1.5
 fog_enabled = true
-fog_light_color = Color(0.2, 0.18, 0.15, 1)
-fog_density = 0.008
+fog_light_color = Color(0.16, 0.17, 0.18, 1)
+fog_density = 0.006
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.012
+volumetric_fog_albedo = Color(0.7, 0.72, 0.75, 1)
+volumetric_fog_length = 40.0
+
+[sub_resource type="StandardMaterial3D" id="LampMat"]
+albedo_color = Color(1, 0.9, 0.7, 1)
+emission_enabled = true
+emission = Color(1, 0.8, 0.5, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="BoxMesh" id="Lamp"]
+size = Vector3(0.6, 0.25, 0.6)
+material = SubResource("LampMat")
+
+[sub_resource type="StandardMaterial3D" id="DuctMat"]
+albedo_color = Color(0.14, 0.15, 0.16, 1)
+metallic = 0.7
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="Duct"]
+size = Vector3(34, 0.8, 0.8)
+material = SubResource("DuctMat")
+
+[sub_resource type="Animation" id="lockdown"]
+resource_name = "lockdown"
+length = 2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Lights/Strobes/StrobeA1:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Lights/Strobes/StrobeA1:light_energy")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0, 0.08, 0.4, 1.0),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0, 8, 0, 0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Lights/Strobes/StrobeB1:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Lights/Strobes/StrobeB1:light_energy")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.5, 0.58, 0.9, 1.0),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0, 0, 8, 0, 0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Lights/Strobes/StrobeA2:visible")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Lights/Strobes/StrobeA2:light_energy")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0.0, 0.08, 0.4, 1.0),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0, 8, 0, 0]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Lights/Strobes/StrobeB2:visible")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Lights/Strobes/StrobeB2:light_energy")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.5, 0.58, 0.9, 1.0),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0, 0, 8, 0, 0]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Lights/Strobes/StrobePassage:visible")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Lights/Strobes/StrobePassage:light_energy")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0.0, 0.08, 0.4, 1.0),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0, 8, 0, 0]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Lights/Strobes/StrobeShaft:visible")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Lights/Strobes/StrobeShaft:light_energy")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.5, 0.58, 0.9, 1.0),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0, 0, 8, 0, 0]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Lights/HallLamp1:light_energy")
+tracks/12/interp = 2
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 1, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [1.4, 0.6, 1.4]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Lights/HallLamp2:light_energy")
+tracks/13/interp = 2
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 1, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [1.4, 0.6, 1.4]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Lights/HallLamp3:light_energy")
+tracks/14/interp = 2
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 1, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [1.4, 0.6, 1.4]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Lights/HallLamp4:light_energy")
+tracks/15/interp = 2
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 1, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [1.4, 0.6, 1.4]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Lights/HallLamp5:light_energy")
+tracks/16/interp = 2
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0, 1, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [1.4, 0.6, 1.4]
+}
+
+[sub_resource type="AnimationLibrary" id="LockLib"]
+_data = {
+"lockdown": SubResource("lockdown")
+}
 
 [node name="Env" type="Node3D"]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." groups=["quality_fog"]]
 environment = SubResource("Env")
 
 [node name="KeyLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 10, 0)
-light_color = Color(0.8, 0.65, 0.4, 1)
-light_energy = 0.25
+light_color = Color(0.8, 0.85, 1, 1)
+light_energy = 0.03
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Strobes" type="Node3D" parent="Lights"]
+
+[node name="LandingKey" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -1)
+light_color = Color(0.62, 0.78, 1, 1)
+light_energy = 1
+omni_range = 7
+
+[node name="HallLamp1" type="OmniLight3D" parent="Lights" groups=["shadow_lights"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 10.5, -12)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 4.5
 shadow_enabled = true
+omni_range = 24
+
+[node name="HallLamp2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 10.5, -12)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 4.5
+omni_range = 24
+
+[node name="HallLamp3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 10.5, -28)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 4.5
+omni_range = 24
+
+[node name="HallLamp4" type="OmniLight3D" parent="Lights" groups=["shadow_lights"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 10.5, -28)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 4.5
+shadow_enabled = true
+omni_range = 24
+
+[node name="HallLamp5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.5, -38)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 4.5
+omni_range = 24
+
+[node name="GenGlowA" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.2, -18)
+light_color = Color(0.3, 0.8, 0.9, 1)
+light_energy = 0.5
+omni_range = 7
+
+[node name="GenGlowB" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.2, -24)
+light_color = Color(0.3, 0.8, 0.9, 1)
+light_energy = 0.5
+omni_range = 7
+
+[node name="GenGlowC" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.2, -34)
+light_color = Color(0.3, 0.8, 0.9, 1)
+light_energy = 0.5
+omni_range = 7
+
+[node name="WorkW1" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17, 7.6, -10)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 14
+spot_range = 12
+spot_angle = 55
+
+[node name="WorkW2" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17, 7.6, -20)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 14
+spot_range = 12
+spot_angle = 55
+
+[node name="WorkW3" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17, 7.6, -30)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 14
+spot_range = 12
+spot_angle = 55
+
+[node name="WorkW4" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17, 7.6, -40)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 14
+spot_range = 12
+spot_angle = 55
+
+[node name="WorkE1" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 17, 7.6, -10)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 14
+spot_range = 12
+spot_angle = 55
+
+[node name="WorkE2" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 17, 7.6, -20)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 14
+spot_range = 12
+spot_angle = 55
+
+[node name="WorkE3" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 17, 7.6, -30)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 14
+spot_range = 12
+spot_angle = 55
+
+[node name="WorkE4" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 17, 7.6, -40)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 14
+spot_range = 12
+spot_angle = 55
+
+[node name="WorkCross" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 7.6, -30)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 14
+spot_range = 12
+spot_angle = 55
+
+[node name="BrennLamp" type="OmniLight3D" parent="Lights" groups=["shadow_lights"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 2.3, -24)
+light_color = Color(1, 0.7, 0.35, 1)
+light_energy = 1.4
+shadow_enabled = true
+omni_range = 7
+
+[node name="Passage1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -48)
+light_color = Color(0.9, 0.85, 0.7, 1)
+light_energy = 0.9
+omni_range = 6
+
+[node name="Passage2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -54)
+light_color = Color(0.9, 0.85, 0.7, 1)
+light_energy = 0.9
+omni_range = 6
+
+[node name="Passage3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -62)
+light_color = Color(0.9, 0.85, 0.7, 1)
+light_energy = 0.9
+omni_range = 6
+
+[node name="Passage4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -68)
+light_color = Color(0.9, 0.85, 0.7, 1)
+light_energy = 0.9
+omni_range = 6
+
+[node name="ShaftLow" type="OmniLight3D" parent="Lights" groups=["shadow_lights"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -75)
+light_color = Color(0.62, 0.78, 1, 1)
+light_energy = 2
+shadow_enabled = true
+omni_range = 16
+
+[node name="ShaftHigh" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, -75)
+light_color = Color(0.62, 0.78, 1, 1)
+light_energy = 2
+omni_range = 24
+
+[node name="StrobeA1" type="OmniLight3D" parent="Lights/Strobes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 9, -14)
+light_color = Color(0.9, 0.03, 0.03, 1)
+light_energy = 0
+omni_range = 20
+visible = false
+
+[node name="StrobeB1" type="OmniLight3D" parent="Lights/Strobes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 9, -14)
+light_color = Color(0.9, 0.03, 0.03, 1)
+light_energy = 0
+omni_range = 20
+visible = false
+
+[node name="StrobeA2" type="OmniLight3D" parent="Lights/Strobes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 9, -34)
+light_color = Color(0.9, 0.03, 0.03, 1)
+light_energy = 0
+omni_range = 20
+visible = false
+
+[node name="StrobeB2" type="OmniLight3D" parent="Lights/Strobes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 9, -34)
+light_color = Color(0.9, 0.03, 0.03, 1)
+light_energy = 0
+omni_range = 20
+visible = false
+
+[node name="StrobePassage" type="OmniLight3D" parent="Lights/Strobes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -56)
+light_color = Color(0.9, 0.03, 0.03, 1)
+light_energy = 0
+omni_range = 9
+visible = false
+
+[node name="StrobeShaft" type="OmniLight3D" parent="Lights/Strobes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -75)
+light_color = Color(0.9, 0.03, 0.03, 1)
+light_energy = 0
+omni_range = 20
+visible = false
+
+[node name="Dressing" type="Node3D" parent="."]
+
+[node name="LampW1" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 8.2, -10)
+mesh = SubResource("Lamp")
+
+[node name="LampW2" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 8.2, -20)
+mesh = SubResource("Lamp")
+
+[node name="LampW3" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 8.2, -30)
+mesh = SubResource("Lamp")
+
+[node name="LampW4" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 8.2, -40)
+mesh = SubResource("Lamp")
+
+[node name="LampE1" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 8.2, -10)
+mesh = SubResource("Lamp")
+
+[node name="LampE2" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 8.2, -20)
+mesh = SubResource("Lamp")
+
+[node name="LampE3" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 8.2, -30)
+mesh = SubResource("Lamp")
+
+[node name="LampE4" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 8.2, -40)
+mesh = SubResource("Lamp")
+
+[node name="LampCross" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.2, -30)
+mesh = SubResource("Lamp")
+
+[node name="Duct1" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.0, -8)
+mesh = SubResource("Duct")
+
+[node name="Duct2" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.0, -18)
+mesh = SubResource("Duct")
+
+[node name="Duct3" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.0, -28)
+mesh = SubResource("Duct")
+
+[node name="Duct4" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.0, -38)
+mesh = SubResource("Duct")
+
+[node name="Lockdown" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("LockLib")
+}
+
+[node name="MusicZone" type="Node" parent="."]
+script = ExtResource("zone")
+explore = ExtResource("ex")
+combat = ExtResource("co")
+ambience = ExtResource("am")
+

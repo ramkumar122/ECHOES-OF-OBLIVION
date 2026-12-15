@@ -1,8 +1,27 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=8 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/characters/staff/staff.glb" id="1"]
-[ext_resource type="Script" path="res://assets/characters/loop_clips.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/characters/staff/staff.glb" id="glb"]
+[ext_resource type="Script" path="res://assets/characters/loop_clips.gd" id="scr"]
+[ext_resource type="Material" path="res://assets/characters/staff/staff_coat.tres" id="m_staff_coat"]
+[ext_resource type="Material" path="res://assets/characters/staff/staff_eye.tres" id="m_staff_eye"]
+[ext_resource type="Material" path="res://assets/characters/staff/staff_hair.tres" id="m_staff_hair"]
+[ext_resource type="Material" path="res://assets/characters/staff/staff_shoes.tres" id="m_staff_shoes"]
+[ext_resource type="Material" path="res://assets/characters/staff/staff_skin.tres" id="m_staff_skin"]
 
-[node name="Staff" instance=ExtResource("1")]
-script = ExtResource("2")
+[node name="Staff" instance=ExtResource("glb")]
+script = ExtResource("scr")
 
+[node name="Body" parent="Skeleton/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_staff_skin")
+
+[node name="Clothes" parent="Skeleton/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_staff_coat")
+
+[node name="Shoes" parent="Skeleton/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_staff_shoes")
+
+[node name="Hair" parent="Skeleton/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_staff_hair")
+
+[node name="Eyes" parent="Skeleton/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_staff_eye")

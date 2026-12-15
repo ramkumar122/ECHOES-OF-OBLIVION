@@ -1,23 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ai/maintenance_drone.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/characters/drone/drone_model.tscn" id="2"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
 height = 1.0
-
-[sub_resource type="SphereMesh" id="body_mesh"]
-radius = 0.4
-height = 0.7
-
-[sub_resource type="StandardMaterial3D" id="body_mat"]
-albedo_color = Color(0.35, 0.37, 0.4, 1)
-metallic = 0.6
-roughness = 0.5
-
-[sub_resource type="SphereMesh" id="eye_mesh"]
-radius = 0.1
-height = 0.2
 
 [sub_resource type="BoxMesh" id="beam_mesh"]
 size = Vector3(0.04, 0.04, 1)
@@ -36,14 +24,8 @@ script = ExtResource("1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 shape = SubResource("shape")
 
-[node name="Body" type="MeshInstance3D" parent="."]
+[node name="Model" parent="." instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
-mesh = SubResource("body_mesh")
-surface_material_override/0 = SubResource("body_mat")
-
-[node name="Eye" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -0.35)
-mesh = SubResource("eye_mesh")
 
 [node name="StateLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)

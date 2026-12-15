@@ -160,39 +160,51 @@ Same-agent instances in a wave own disjoint files (listed per task). Wave 2/3 bu
 **Work:** Kael: CC0 rigged + animated humanoid (Quaternius/Kenney etc., license verified per file) converted/retargeted in Blender to the clip names, or a Blender-scripted rigged humanoid if no suitable CC0 exists; original look (clothing/colour) for Kael. Staff figure for residue/ghosts (`keypad` clip for Brenn). Drone, Guardian (visibly damaged, weak point readable), sidearm: Blender procedural, animated by Blender actions exported in the GLB. Residue ghost shader (pale cyan, translucent, scanline flicker).
 **Done-when:** import zero errors; test: each scene instantiates, required clips/markers/`RightHand` exist, Kael height 1.7–1.9 m; windowed screenshots of each in a temp scene reviewed; manifest/licences complete.
 
-## [ ] GPL-10 — Player/enemy/weapon presentation, SFX, UI sound, menu music (gameplay-agent #6) — wave 3
+## [x] ART-9 — Realistic human characters: Kael and Dr. Brenn (art-audio-agent) — Phase 3 insert (2026-12-14)
+**Files owned:** tools/asset_generation/blender/characters/{kael,staff,_mpfb,_retarget,_tex}.py, assets/characters/kael/**, assets/characters/staff/**, tests/test_characters.gd, own `## ART-9` in ASSET_MANIFEST.md + LICENSES.md.
+**Done:** MPFB2 + MakeHuman CC0 bodies/clothes/hair/eyes, Quaternius UAL CC0 clips retargeted to the `game_engine` rig; drop-in `kael.tscn` / `staff.tscn` (same clip names, RightHand/Grip, ImplantPort); SSS skin, alpha-scissor hair/eyes; ~31k tris each; suite 148/148 exit 0; ~126 fps in the lab at 1080p. Screenshots art9_*.png in the session scratchpad.
+**Remaining placeholders (see ASSET_MANIFEST ART-9):** no facial animation, UAL fist hands, low shoes not boots, no Brenn badge/long coat, procedural pore normals. Player code needs no change (node paths and names kept; the sidearm Grip is world-aligned at idle).
+
+## [x] GPL-10 — Player/enemy/weapon presentation, SFX, UI sound, menu music (gameplay-agent #6) — wave 3
 **Files owned:** scenes/player/*, scripts/movement/*, scripts/combat/* (not damage.gd), scripts/abilities/*, resources/player/*, resources/weapons/*, scenes/enemies/*, scripts/ai/maintenance_drone.gd, scenes/ui/*, scripts/ui/*, tests/test_player_anim.gd.
 **Inputs:** ART-6 models, ART-4 audio, ENG-3 Music.
 **Work:** Kael model + AnimationTree (locomotion blend by speed, crouch, air, land, death, hit, takedown) replacing the capsule; sidearm on `RightHand`, muzzle flash at `Muzzle`; footsteps (surface-agnostic), land, hurt, death, pistol fire/reload/empty, hit confirm, takedown, echo on/off. Drone model swap (state light on `StateLight`, beam from `BeamOrigin`), drone hum loop, alert, charge, fire, destroyed. UI move/confirm/back sounds; main menu `MusicZone` (menu track) and `Music.stop_all()`/menu track on return to menu.
 **Done-when:** suite exits 0 (existing player/drone/flow tests unchanged in intent) + test_player_anim: AnimationTree state follows idle/run/crouch/air/dead; windowed run of the lab with zero errors; screenshot shows Kael and a drone with real models.
+- [ ] (follow-up, GPL-10) No pistol aim pose or draw animation (sidearm rides the hand); footsteps are surface-agnostic; drone one-shot SFX share one 3D player (charge can be cut by fire); GAME_DESIGN.md has no Presentation section yet (file not in GPL-10 footprint).
 
-## [ ] GPL-7b — ch01_lab pass 2: props, prop animation, audio hooks (gameplay-agent #3) — wave 3
+## [x] GPL-7b — ch01_lab pass 2: props, prop animation, audio hooks (gameplay-agent #3) — wave 3
 **Files owned:** same as GPL-7.
 **Work:** replace CSG crates/cover and interactable placeholder meshes with ART-5 props (stasis pods incl. Kael's pod `open` in the opening cinematic, terminals, keypad keys lighting in sync with Brenn's residue, vault/lab doors, mapping chair + emitter `wake` in the theatre cinematic, security rack, records furniture, wall clock 03:12); staff ghost figures with the residue shader in the flicker and residue; door/terminal/pickup SFX exports; re-bake nav.
 **Done-when:** test_ch01_lab still passes (nav re-baked); no box/capsule placeholder visible in screenshots of ward, corridor, records wing, hall, theatre, vault; windowed run zero errors.
+- [ ] Follow-ups (GPL-7b, 2026-12-14): (1) Pod `open` and emitter `wake` are Animation-type tracks in the cinematics (seek-synced, so skip leaves the end state); Continue loads Kael's pod already open. (2) Interactable `Mesh` boxes are hidden at runtime by `lab_level.gd` (a `visible=false` override on an instanced child does not survive packing); echo highlight therefore only outlines the prop models. (3) Not done: crayon drawing and flyer are labelled boards (no drawing art); no staff "slumped frames" or tally marks; theatre music ducking; breathing drift. (4) The opening's black fade overlay now defaults to alpha 0 (it was fully black on Continue in GPL-7). (5) Placeholder-free check: tests/test_ch01_lab.gd scans for visible Box/Capsule/Sphere/Torus/Cylinder meshes. (6) Seen, not mine: `player_anim.gd:59` add_blend_point warnings; "resources still in use at exit" on quit-after runs also occurs in ch01_surface.
 
-## [ ] GPL-8b — ch01_gallery pass 2 (gameplay-agent #4) — wave 3
+## [x] GPL-8b — ch01_gallery pass 2 (gameplay-agent #4) — wave 3
+- GPL-8b notes: lockdown kept at 43 s (doors 30/32/34) because the east-catwalk gap edge is still a legal drop; end rails added at both catwalk ends only. Sentry pillar is a textured box (no pillar prop exists; ART could add `sentry_pillar`). Cage open ends rotated to +-X so ledge 3 boards from the east; `Env/Lockdown` is stopped on `ch01_lockdown_escaped` and on load with the flag set.
 **Files owned:** same as GPL-8.
 **Work:** generators, breaker panels (`on` anim + LightOn), catwalk rails, cable runs (echo_reveal), blast doors, lift cage + counterweight, crushed drone using `drone_model`, recorder, debris; SFX exports (breaker, blast doors, lift loop/stop, alarm via timed_sequence); re-bake nav.
 **Done-when:** test_ch01_gallery passes; screenshots of gallery floor, catwalk, passage, shaft show no placeholders; windowed run zero errors.
 
-## [ ] GPL-9b — ch01_surface pass 2 + Guardian presentation (gameplay-agent #5) — wave 3
+## [x] GPL-9b — ch01_surface pass 2 + Guardian presentation (gameplay-agent #5) — wave 3
 **Files owned:** same as GPL-9, plus scenes/bosses/*, scripts/ai/guardian*.gd, resources/enemies/guardian.tres, tests/test_guardian.gd.
 **Work:** guardian `Model` → `guardian_model.tscn` with clips driven by state, beam VFX from `BeamOrigin`, weak point glow at `WeakPoint`, Guardian SFX; barriers/locker/dispenser/gate props; lift cage at arrival; balance pass (fight ~3–5 min, fair telegraphs); re-bake nav.
 **Done-when:** test_ch01_surface + test_guardian pass; screenshots of the hangar fight and the terrace show no placeholders; windowed run zero errors.
+- [ ] (GPL-9b follow-up) ART-5: `surface_gate.glb` -col covers only x -3..-0.05 (half the gate); the level frees the prop's body and uses its own 6x6 box. HUD (GPL-5): boss bar shows while the Guardian is dormant (health full); show it only once `is_alerted()`. Gate sinks 6.1 m into the floor instead of rising (rising clips the ceiling/housing); change `slide` on `Gate` if a rise is wanted. Fight length is a numbers estimate (3-5 min), needs a human playtest; beam damage still from waist height, beam visual from BeamOrigin.
 
-## [ ] ART-7 — ch01_lab + ch01_gallery environment, lighting, ambience (art-audio-agent #5) — wave 3
+## [x] ART-7 — ch01_lab + ch01_gallery environment, lighting, ambience (art-audio-agent #5) — wave 3
 **Files owned:** scenes/chapters/ch01_lab/ch01_lab_env.tscn, scenes/chapters/ch01_gallery/ch01_gallery_env.tscn, assets/environments/ch01/lighting/*, ASSET_MANIFEST.md (own `## ART-7` section).
 **Inputs:** levels after wave 2; defect "magenta lighting" (medium).
 **Work:** lab: fix magenta (blue key, deeper and weaker red pulse, lower albedo bounce), light records wing, grille bay, vault; gallery: industrial lighting, catwalk work lights, `Lockdown` AnimationPlayer with `lockdown` (red strobes, alarm feel). Non-colliding dressing props only (no collision, nothing gameplay needs). `MusicZone` in each env (lab: ch01_explore/ch01_combat/lab_hum; gallery: same music, gallery_machinery). Every expensive effect scales down (note for presets).
 **Done-when:** both env scenes instantiate with zero errors; windowed screenshots of ward spawn, hall, records wing, gallery floor and lockdown state read "cold blue + emergency red" / industrial, not magenta; 1080p FPS in the gallery ≥ 60 (quick check).
+- [ ] Follow-ups (ART-7, 2026-12-14): (1) env scenes are generated by assets/environments/ch01/lighting/gen_env_lighting.py. (2) Engine presets: Low = `shadow_enabled=false` on group `shadow_lights`, `volumetric_fog_enabled=false` on group `quality_fog`. (3) Lab: no dressing added (ART-3 ceiling light panels are the visible fixtures); gallery catwalk deck still dark between work lights. (4) Lockdown is a 2 s loop, not tied to the 43 s length; GPL-8b can stop it on `ch01_lockdown_escaped`. (5) Gallery needs a DirectionalLight3D for test_architecture (dim 0.03); drop that test requirement and remove `KeyLight` if wanted.
 
-## [ ] ART-8 — ch01_surface environment: hangar, rain, dead city, Signal Spire (art-audio-agent #6) — wave 3
+## [x] ART-8 — ch01_surface environment: hangar, rain, dead city, Signal Spire (art-audio-agent #6) — wave 3
 **Files owned:** scenes/chapters/ch01_surface/ch01_surface_env.tscn, tools/asset_generation/blender/skyline/*, assets/environments/ch01/skyline/*, assets/shaders/rain*.gdshader (if needed), ASSET_MANIFEST.md (own `## ART-8` section).
 **Work:** hangar lighting (damaged, flickering), night sky, rain particles (terrace only, GPU particles, cheap), wet surfaces, flooded city skyline from Blender (instanced towers, dark windows, few lights), Signal Spire with slow blinking light, fog depth; `MusicZone` (ch01_explore / ch01_combat / rain_city + wind_high).
 **Done-when:** env instantiates with zero errors; windowed screenshot from the terrace shows the dead city and the blinking Spire; 1080p FPS on the terrace ≥ 60 (quick check).
+- [ ] (ART-8 follow-up) Placeholders left: box towers only (no leaning/fallen blocks, skyways, debris), repeated facade tiles; no Low..Ultra hook for SSR / Rain.amount / TerraceRipples / Flood (ENG-3 presets); no lit windows by design (cinematic "Not one light").
+- [ ] (ART-8 follow-up) Level and env both hold a MusicZone with identical streams (harmless: last play_zone wins); GPL-9 may drop its own. `wind_high` is a 3D player in the env, rain_city is the Music ambience layer.
 
-## [ ] QA-4 — Close Phase 3 (qa-agent) — wave 4
+## [x] QA-4 — Close Phase 3 (qa-agent) — wave 4
 **Files owned:** tests/run_tests.gd, tests/lib/*, tests/test_ch01_golden_path.gd, tests/test_narrative_data.gd, tools/benchmarks/*, TEST_REPORT.md, PERFORMANCE.md; may fix defects in any file (smallest change, record each).
 **Work:** `cd native && scons` (both targets); import/menu/each Ch1 scene/chapter_complete headless runs zero errors; suite. Golden path test: New Game → each beat via real triggers/interactions (teleporting the player to trigger volumes and interacting is allowed in the test; no debug commands in game) → keypad → gallery → breakers → lockdown success → lift → surface → guardian defeat → ending skip → chapter_complete save; every non-optional objective done in order; every ch01.json sequence and readable referenced by some scene. Continue from every checkpoint id lands in the right scene, position and facing. Cinematic skip/interrupt (pause, death not possible). Lockdown fail/retry. Boss retry. Music switches explore → combat → explore around a drone alert. Graphical 1080p: screenshots of every area (ward, corridor flicker, records wing, hall, theatre, vault + residue, gallery, lockdown, shaft/lift, hangar fight, terrace view) checked for placeholders; benchmarks: lab hall, gallery (4 enemies), hangar fight, terrace with rain. Estimated play time (route length / speeds + scripted durations, with a first-time multiplier stated). Export: `tools/build/export.sh macos`, launch the exported .app briefly (exit 0, no errors), and record Windows/Linux export results (not run). Update the manual checklist (full chapter playthrough, audio mix, timing).
 **Done-when:** suite exits 0; TEST_REPORT.md/PERFORMANCE.md have real numbers; each milestone item marked verified-headless / verified-graphical / manual-only; every defect fixed or listed below with severity.
@@ -208,12 +220,22 @@ Same-agent instances in a wave own disjoint files (listed per task). Wave 2/3 bu
 - Phase 8 (needs the user): macOS code signing + notarization (Apple Developer account).
 
 ## Open defects
-- [ ] (medium, ART-7) Lighting reads magenta/pink instead of cold blue + emergency red (QA-3). → ART-7.
-- [ ] (low, GPL-5) Checkpoint restores position but not facing. → GPL-5.
-- [ ] (low, GPL-7) Of CRE-2's 13 sequences only weapon_found, echo_vision_unlocked, first_flicker are played; `sidearm_rack` readable never placed. → GPL-7/8/9 wiring.
-- [ ] (low, GPL-5) Death/retry with no checkpoint reloads the scene and keeps in-memory items/flags. → GPL-5 (Flow.retry) + exit triggers saving the next checkpoint.
-- [ ] (low) Weapon/drone/player placeholders (capsule, ellipsoid). → GPL-10, GPL-9b with ART-6.
-- [ ] (low, QA-4) Hall render cost varies run to run (primitives 4k–43k, draw calls 11–29) when drones fire; check beam/StateLight shadow passes.
+- [x] (medium, ART-7) Lighting magenta: fixed except a violet tint on the vault landing walls (see below). QA-4 screenshots.
+- [x] (low, GPL-5) Checkpoint facing: fixed, verified by the QA-4 Continue-from-every-checkpoint test.
+- [x] (low, GPL-7) CRE sequences/readables: every id in ch01.json is referenced by a scene (QA-4 test).
+- [x] (low, GPL-5) Retry with no save: clean New Game; accepted for the opening (QA-4 test).
+- [x] (low) Placeholders (capsule, ellipsoid): none visible in QA-4 screenshots.
+- [x] (low, QA-4) Hall render cost variance: did not reproduce (two identical runs).
+- [ ] (low, ART) drone_model.glb and guardian_model.glb are not byte-deterministic across build_all runs (index order; JSON identical); props/arch/Kael/staff/sidearm are.
+- [ ] (low, ART) Vault landing side walls tinted violet (red + blue light mix).
+- [ ] (low, ART) Terrace rain particles near the camera read as thick vertical sticks (ending cinematic shots 17-36).
+- [ ] (low, ART/GPL) Theatre cinematic Label3D "SIGNAL DEGRADED. CALIBRATING." is huge with a blurry outline.
+- [ ] (low, GPL) Main menu and chapter_complete are plain text on flat black (no background art).
+- [ ] (low, GPL) Crawlway: camera sits inside the duct ceiling (black band) while crouched.
+- [ ] (low, ART) Guardian and several props are low-poly boxy; Guardian reads small at hangar distance.
+- [ ] (low, ENG) Hangar costs 13.6 ms at 1080p on the M4; SSR alone is 3.6 ms. Needs the Low..Ultra preset hook before weaker hardware.
+- [ ] (low, ENG) Engine prints "resources still in use at exit" / "ObjectDB instances leaked" after any run that played audio (reproduced in a bare project); not fixable from project code.
+- [ ] (low, QA) The suite's real-save guard fails if another Godot instance (a hand-run game) writes `user://saves` during the run.
 - [ ] (low) A run of the lab writes a real `user://saves/slot_0.json` on spawn (correct behaviour; delete it to reset Continue when testing).
-- [ ] (low) Untested: controller disconnect, resolution change during play, nav failure beyond tested paths.
-- [ ] (pending user) Manual feel playtest (TEST_REPORT.md checklist), Phases 1–2.
+- [ ] (low) Untested: controller disconnect, resolution change during play, gallery/surface kill plane, nav failure beyond tested paths.
+- [ ] (pending user) Manual feel/full-playthrough playtest (TEST_REPORT.md Phase 3 checklist); Chapter 1 is provisional until done.

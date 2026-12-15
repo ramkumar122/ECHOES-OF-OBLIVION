@@ -43,4 +43,4 @@ func _on_body(body: Node3D) -> void:
 		if cin and cin.playing:
 			await cin.finished # the chapter-end save comes after the ending cinematic
 		GameState.checkpoint(next_checkpoint, next_scene)
-		get_tree().change_scene_to_file(next_scene)
+		get_tree().change_scene_to_file.call_deferred(next_scene) # not inside the physics callback that fired us

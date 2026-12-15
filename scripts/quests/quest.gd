@@ -34,11 +34,17 @@ static func load_quest(path: String) -> Dictionary:
 		out.objectives.append(n)
 	return out
 
-## First non-optional objective whose done_flag is not truthy; {} when none. get_flag(name, default).
+## First non-optional objective after the furthest done one; {} when none. get_flag(name, default).
+## Progress is monotonic: a later flag implies the earlier beats (skipped, or a scene started without them).
 static func current(quest: Dictionary, get_flag: Callable) -> Dictionary:
-	for o in quest.get("objectives", []):
-		if not o.optional and not get_flag.call(o.done_flag, false):
-			return o
+	var objectives: Array = quest.get("objectives", [])
+	var start := 0
+	for i in objectives.size():
+		if not objectives[i].optional and get_flag.call(objectives[i].done_flag, false):
+			start = i + 1
+	for i in range(start, objectives.size()):
+		if not objectives[i].optional:
+			return objectives[i]
 	return {}
 
 static func is_complete(quest: Dictionary, get_flag: Callable) -> bool:

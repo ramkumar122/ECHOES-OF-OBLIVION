@@ -1,21 +1,15 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/movement/player.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/player/player_tuning.tres" id="2"]
 
 [ext_resource type="Resource" path="res://resources/weapons/energy_pistol.tres" id="3"]
 [ext_resource type="Resource" path="res://resources/abilities/echo_vision.tres" id="4"]
+[ext_resource type="PackedScene" path="res://assets/characters/kael/kael.tscn" id="5"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
 height = 1.8
-
-[sub_resource type="CapsuleMesh" id="mesh"]
-radius = 0.35
-height = 1.8
-
-[sub_resource type="BoxMesh" id="nose"]
-size = Vector3(0.2, 0.2, 0.3)
 
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 collision_layer = 2
@@ -31,13 +25,7 @@ shape = SubResource("shape")
 
 [node name="Model" type="Node3D" parent="."]
 
-[node name="Body" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("mesh")
-
-[node name="Nose" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.35)
-mesh = SubResource("nose")
+[node name="Kael" parent="Model" instance=ExtResource("5")]
 
 [node name="CeilingCheck" type="RayCast3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)

@@ -147,3 +147,68 @@ func test_grille_drone_is_a_visual_only() -> void:
 	var d: Node = lab.get_node("GrilleDrone")
 	check(not d.is_in_group("enemy") and d.get_node("AnimationPlayer").has_animation("patrol"), "no AI, patrol path")
 	await _free(lab)
+
+func test_props_replace_every_placeholder() -> void:
+	_reset()
+	gs.set_flag("ch01_awake")
+	var lab := await _add()
+	for m in lab.find_children("*", "MeshInstance3D", true, false):
+		var bad: bool = m.mesh is BoxMesh or m.mesh is CapsuleMesh or m.mesh is SphereMesh or m.mesh is TorusMesh or m.mesh is CylinderMesh
+		check(not (bad and m.is_visible_in_tree()), "visible placeholder mesh: " + str(lab.get_path_to(m)))
+	check(lab.has_node("Nav/Arch") and not lab.has_node("Nav/Geo"), "arch GLB, no CSG left")
+	await _free(lab)
+
+func test_pods_cinematic_tracks_and_end_states() -> void:
+	_reset()
+	var lab := await _add() # New Game: opening running, Kael's pod still closed
+	var pod_ap: AnimationPlayer = lab.get_node("KaelPod/AnimationPlayer")
+	check(pod_ap.current_animation == "", "Kael's pod starts closed")
+	lab.get_node("OpeningCinematic").skip()
+	check(is_equal_approx(pod_ap.current_animation_position, pod_ap.get_animation("open").length), "skip leaves Kael's pod open")
+	lab.get_node("CalibrationTerminal").interact(lab.get_node("Player"))
+	lab.get_node("TheatreCinematic").skip()
+	var ring: AnimationPlayer = lab.get_node("EmitterRing/AnimationPlayer")
+	check(is_equal_approx(ring.current_animation_position, ring.get_animation("wake").length), "skip leaves the emitter ring lit")
+	var open_pods := tree.get_nodes_in_group("pods_open")
+	check(open_pods.size() == 9, "nine empty open pods, two sealed (got %d)" % open_pods.size())
+	await _free(lab)
+	lab = await _add() # Continue: Kael's pod is already open
+	var ap2: AnimationPlayer = lab.get_node("KaelPod/AnimationPlayer")
+	check(is_equal_approx(ap2.current_animation_position, ap2.get_animation("open").length), "pod open after Continue")
+	await _free(lab)
+
+func test_brenn_loop_lights_keys_2716_in_order() -> void:
+	_reset()
+	gs.set_flag("ch01_awake")
+	var lab := await _add()
+	var a: Animation = lab.get_node("BrennResidue/AnimationPlayer").get_animation("loop")
+	var digits := ""
+	var times := []
+	for i in a.get_track_count():
+		if a.track_get_type(i) == Animation.TYPE_METHOD and String(a.track_get_path(i)).ends_with("Keypad"):
+			for k in a.track_get_key_count(i):
+				times.append([a.track_get_key_time(i, k), a.track_get_key_value(i, k).args[0]])
+	times.sort()
+	for t in times:
+		digits += t[1]
+	check(digits == "2716", "keys lit in the order Brenn keys them: " + digits)
+	var kp: Node = lab.get_node("Keypad")
+	var key := kp.find_child("Key2", true, false) as MeshInstance3D
+	check(key != null and key.material_override == null, "Key2 exists and starts unlit")
+	kp.light_key("2")
+	check(key.material_override != null, "light_key lights the key")
+	check(lab.get_node("BrennResidue").find_child("Staff", true, false) != null, "Brenn is the staff model")
+	var m := lab.get_node("BrennResidue").find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	check(m.material_override is ShaderMaterial and m.material_override.shader.resource_path.ends_with("residue_ghost.gdshader"), "residue shader on the figure")
+	await _free(lab)
+
+func test_sfx_exports_are_wired() -> void:
+	_reset()
+	gs.set_flag("ch01_awake")
+	var lab := await _add()
+	for n in ["WardTerminal", "CalibrationTerminal", "WeaponPickup", "CellPickup1", "CellPickup2", "NoteIntake", "SidearmRack"]:
+		check(lab.get_node(n).sfx != null, n + " has an sfx")
+	check(lab.get_node("LabDoor").open_sfx != null and lab.get_node("VaultDoor").open_sfx != null, "doors have open sfx")
+	check(lab.get_node("Keypad").press_sfx != null and lab.get_node("Keypad").wrong_sfx != null, "keypad sfx")
+	check(lab.get_node("VaultDoor").find_children("*", "CollisionObject3D", true, false).size() <= 1, "door prop collision dropped (owner collides)")
+	await _free(lab)

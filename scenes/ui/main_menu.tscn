@@ -1,6 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/core/music_zone.gd" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/menu.ogg" id="3"]
 
 [sub_resource type="StyleBoxFlat" id="normal"]
 bg_color = Color(0, 0, 0, 0)
@@ -87,3 +89,7 @@ layout_mode = 2
 focus_neighbor_bottom = NodePath("../NewGame")
 text = "EXIT"
 alignment = 0
+
+[node name="MusicZone" type="Node" parent="."]
+script = ExtResource("2")
+explore = ExtResource("3")

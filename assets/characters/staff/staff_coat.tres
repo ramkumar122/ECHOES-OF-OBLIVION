@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/characters/staff/staff_coat_d.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/characters/staff/staff_coat_n.png" id="2"]
+
+[resource]
+resource_name = "staff_coat"
+albedo_texture = ExtResource("1")
+roughness = 0.85
+normal_enabled = true
+normal_texture = ExtResource("2")

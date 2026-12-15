@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://scripts/chapters/ch01/surface_level.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
@@ -11,16 +11,20 @@
 [ext_resource type="Script" path="res://scripts/gameplay/story_trigger.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/gameplay/door.gd" id="10"]
 [ext_resource type="Script" path="res://scripts/chapters/ch01/surface_ending.gd" id="11"]
-[ext_resource type="Script" path="res://scripts/core/music_zone.gd" id="12"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/ch01_explore.ogg" id="13"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/ch01_combat.ogg" id="14"]
-[ext_resource type="AudioStream" path="res://assets/audio/ambience/rain_city.ogg" id="15"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/vault_door_open.wav" id="16"]
 
-[sub_resource type="BoxShape3D" id="GateShape"]
-size = Vector3(6, 6, 0.4)
+[ext_resource type="PackedScene" path="res://assets/environments/ch01/props/barrier_low.glb" id="20"]
+[ext_resource type="PackedScene" path="res://assets/environments/ch01/props/barrier_steel.glb" id="21"]
+[ext_resource type="PackedScene" path="res://assets/environments/ch01/props/cover_slab.glb" id="22"]
+[ext_resource type="PackedScene" path="res://assets/environments/ch01/props/weapon_locker.glb" id="23"]
+[ext_resource type="PackedScene" path="res://assets/environments/ch01/props/cell_dispenser.glb" id="24"]
+[ext_resource type="PackedScene" path="res://assets/environments/ch01/props/surface_gate.glb" id="25"]
+[ext_resource type="PackedScene" path="res://assets/environments/ch01/props/lift_cage.glb" id="26"]
+[ext_resource type="PackedScene" path="res://assets/environments/ch01/props/debris_pile_a.glb" id="27"]
+[ext_resource type="PackedScene" path="res://assets/environments/ch01/props/debris_pile_b.glb" id="28"]
+[ext_resource type="PackedScene" path="res://assets/environments/ch01/props/debris_pile_c.glb" id="29"]
 
-[sub_resource type="BoxMesh" id="GateMesh"]
+[sub_resource type="BoxShape3D" id="GateShape"]
 size = Vector3(6, 6, 0.4)
 
 [sub_resource type="BoxShape3D" id="EntryShape"]
@@ -43,30 +47,44 @@ navigation_mesh = ExtResource("6")
 
 [node name="Arch" parent="Nav" instance=ExtResource("5")]
 
-[node name="Cover" type="CSGCombiner3D" parent="Nav"]
-use_collision = true
-collision_layer = 1
-collision_mask = 1
+[node name="Props" type="Node3D" parent="Nav"]
 
-[node name="Barrier1" type="CSGBox3D" parent="Nav/Cover"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -10)
-size = Vector3(3, 1.1, 1)
+[node name="BarrierLow1" parent="Nav/Props" instance=ExtResource("20")]
+transform = Transform3D(1.0, 0, -0.0, 0, 1, 0, 0.0, 0, 1.0, 0, 0, -10)
 
-[node name="Barrier2" type="CSGBox3D" parent="Nav/Cover"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.55, -20)
-size = Vector3(3, 1.1, 1)
+[node name="BarrierLow2" parent="Nav/Props" instance=ExtResource("20")]
+transform = Transform3D(1.0, 0, -0.0, 0, 1, 0, 0.0, 0, 1.0, -4, 0, -20)
 
-[node name="Barrier3" type="CSGBox3D" parent="Nav/Cover"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.55, -18)
-size = Vector3(3, 1.1, 1)
+[node name="CoverSlab" parent="Nav/Props" instance=ExtResource("22")]
+transform = Transform3D(1.0, 0, -0.0, 0, 1, 0, 0.0, 0, 1.0, 5, 0, -18)
+
+[node name="BarrierSteel1" parent="Nav/Props" instance=ExtResource("21")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -11, 0, -23)
+
+[node name="BarrierSteel2" parent="Nav/Props" instance=ExtResource("21")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 11, 0, -12)
+
+[node name="DebrisA" parent="Nav/Props" instance=ExtResource("27")]
+transform = Transform3D(0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, 0.9397, -13, 0, -31)
+
+[node name="DebrisB" parent="Nav/Props" instance=ExtResource("28")]
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, 12, 0, -32)
+
+[node name="DebrisC" parent="Nav/Props" instance=ExtResource("29")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 14, 0, -8)
+
+[node name="DebrisA2" parent="Nav/Props" instance=ExtResource("27")]
+transform = Transform3D(0.342, 0, 0.9397, 0, 1, 0, -0.9397, 0, 0.342, -14, 0, -13)
+
+[node name="LockerProp" parent="Nav/Props" instance=ExtResource("23")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -15.75, 0, -6)
+
+[node name="DispenserProp" parent="Nav/Props" instance=ExtResource("24")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 15.75, 0, -20)
+
+[node name="LiftCage" parent="Nav/Props" instance=ExtResource("26")]
 
 [node name="Env" parent="." instance=ExtResource("4")]
-
-[node name="MusicZone" type="Node" parent="."]
-script = ExtResource("12")
-explore = ExtResource("13")
-combat = ExtResource("14")
-ambience = ExtResource("15")
 
 [node name="Player" parent="." instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
@@ -80,32 +98,38 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -28)
 defeated_flag = "ch01_guardian_defeated"
 
 [node name="Locker" parent="." instance=ExtResource("7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0.5, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.1, 1.0, -6)
 prompt = "Take spare sidearm"
 item_id = "energy_pistol"
 hide_if_has_item = "energy_pistol"
 
+[node name="Mesh" parent="Locker" index="1"]
+visible = false
+
 [node name="CellDispenser" parent="." instance=ExtResource("7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.5, -20)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.1, 0.75, -20)
 prompt = "Take energy cells"
 item_id = "energy_cell"
 item_count = 6
 
+[node name="Mesh" parent="CellDispenser" index="1"]
+visible = false
+
 [node name="Gate" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -35.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -35.8)
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("10")
 open_flag = "ch01_guardian_defeated"
-slide = Vector3(0, 6, 0)
+slide = Vector3(0, -6.1, 0)
 open_time = 4.0
 open_sfx = ExtResource("16")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Gate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 shape = SubResource("GateShape")
 
-[node name="Mesh" type="MeshInstance3D" parent="Gate"]
-mesh = SubResource("GateMesh")
+[node name="Prop" parent="Gate" instance=ExtResource("25")]
 
 [node name="EntryCheckpoint" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)

@@ -7,7 +7,6 @@ const Sfx := preload("res://scripts/gameplay/sfx.gd")
 @export var lift: NodePath
 @export var chaser: NodePath
 @export var counterweight: NodePath
-@export var gate: NodePath ## cage side gate, solid only while riding
 @export var crush_time := 6.0
 @export var lag := 5.0 ## chaser stays this far below the cage
 @export var cw_top := 30.0
@@ -29,6 +28,9 @@ static func counterweight_y(time: float, top: float, hit_y: float, crush: float)
 func _ready() -> void:
 	_lift.arrived.connect(_arrive)
 	set_physics_process(false)
+	for m in [_lift.get_node("Model"), _cw]: # prop collision would not follow the animation; the lift body owns collision
+		for c in m.find_children("*", "CollisionObject3D", true, false):
+			c.queue_free()
 	GameState.flag_changed.connect(func(n, v): if n == "ch01_lockdown_escaped" and v: begin())
 	_chaser.hide()
 
@@ -37,9 +39,12 @@ func begin() -> void:
 		return
 	running = true
 	_chaser.show()
-	var g := get_node_or_null(gate) as CollisionObject3D
-	if g:
-		g.collision_layer = 1
+	for g in _lift.get_children(): # cage end gates are solid only while riding
+		if g is CollisionObject3D and g.name.begins_with("Gate"):
+			g.collision_layer = 1
+	var a := _chaser.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if a:
+		a.play("hover")
 	_cw_hit = _lift.position.y + _lift.travel.y * smoothstep(0.0, 1.0, crush_time / _lift.duration) - lag
 	set_physics_process(true)
 

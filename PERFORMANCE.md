@@ -1,5 +1,28 @@
 # PERFORMANCE
 
+## Phase 3 close: per-scene benchmarks (2026-12-15, QA-4)
+- Machine: Apple M4 (Apple9), macOS (Darwin 27.3), Godot 4.8.stable, Metal 4.0, Forward+, default project settings (no quality preset exists). Window/viewport 1920x1080, **vsync off**, display ~144 Hz (frame times quantise: flat 8.33 ms and 13.6 ms plateaus are not a precise ceiling).
+- Script: `godot --path . --windowed --resolution 1920x1080 -s res://tools/benchmarks/qa4_bench.gd -- scene=lab_hall|gallery|hangar_fight|hangar_dormant|terrace [off=shadows,ssr,glow,fog]`. 90 settle frames, 120 warmup + 600 measured (process delta), Kael walks (hangar: stands), health topped up, no screenshots in the window. Each scene run twice; run-to-run identical within 0.1 FPS.
+- Props, characters and lighting are in (Phase 2 numbers are not comparable).
+
+| Scene | Active | Avg FPS | Avg / p99 / worst ms | Frames > 33 ms | Draw calls (end / peak) | Primitives (end / peak) | Static / video / texture MB |
+|---|---|---|---|---|---|---|---|
+| lab hall (service hall, walking) | 2 drones | 119.3 | 8.38 / 8.9 / 9.1 | 0 | 374 / 641 | 90k / 90k | 115.7 / 582 / 371 |
+| gallery (entry to passage and back) | 3 drones + sentry | 111.7 | 8.95 / 10.1 / 10.3 | 0 | 156 / 840 | 71k / 122k | 104.7 / 462 / 302 |
+| hangar fight (Guardian active) | Guardian | 73.5 | 13.6 / 13.9 / 13.9 | 0 | 275 / 546 | 144k / 161k | 107.8 / 454 / 339 |
+| terrace with rain (walking) | none | 120.1 | 8.33 / 8.3 / 8.3 | 0 | 71 / 82 | 105k / 105k | 107.7 / 462 / 339 |
+
+All four meet the 60 FPS target at 1080p; the 30 FPS fallback is not needed. The hangar is the heaviest: 73.5 FPS with the Guardian active and 73.6 with it dormant, so the cost is the scene, not the boss.
+
+### Hangar attribution (no optimization applied)
+Switching one feature off at a time (hangar, Guardian dormant, same run): baseline 13.59 ms; shadows off 12.18 ms (-1.4); glow off 12.95 (-0.6); fog off 13.45 (-0.1); **SSR off 9.98 ms (-3.6, 100 FPS)**. SSR (surface env: 32 steps) is the measured bottleneck. Since the target is met on the M4, nothing was changed; if a weaker GPU misses 60 FPS the first lever is `ssr_max_steps`/SSR off in the hangar via the future Low..Ultra preset (already in TASKS.md). No before/after exists because no optimization was made.
+
+### Notes
+- The old "hall render cost varies run to run" observation did not reproduce: two lab_hall runs gave identical frame time and counters (draw calls peak 641 is the maximum over the window).
+- Lab hall went from ~150-168 FPS (Phase 2 greybox, 29 draw calls) to 119 FPS (props, Kael, 12 pods, ~370 draw calls): still ~2x the target.
+- Memory: video 450-580 MB, static ~105-116 MB.
+
+
 ## Phase 2 close: service hall with both drones (2026-12-14, QA-3)
 - Machine: Apple M4 (Apple9), 16 GB, macOS 27.2.1, Godot 4.8.stable, Metal 4.0, Forward+. Default project settings, no quality preset yet. Window 1920x1080 on a 2560x1440 display.
 - Scene: `ch01_lab.tscn`, player teleported to the service hall (0, 0.1, -42), 2 maintenance drones patrolling/alerting (they see and shoot the player; player health is topped up each frame so the walk continues). 120 warmup + 600 measured frames, player walks and the camera turns.

@@ -1,195 +1,290 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/music_zone.gd" id="zone"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/ch01_explore.ogg" id="ex"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/ch01_combat.ogg" id="co"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/lab_hum.ogg" id="am"]
 
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
 background_color = Color(0.01, 0.015, 0.025, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.25, 0.4, 0.7, 1)
-ambient_light_energy = 0.15
+ambient_light_color = Color(0.2, 0.35, 0.55, 1)
+ambient_light_energy = 0.1
 tonemap_mode = 3
 tonemap_exposure = 0.9
 glow_enabled = true
-glow_intensity = 0.3
+glow_intensity = 0.2
 glow_bloom = 0.0
 glow_hdr_threshold = 1.5
 fog_enabled = true
-fog_light_color = Color(0.12, 0.2, 0.32, 1)
+fog_light_color = Color(0.1, 0.18, 0.3, 1)
 fog_density = 0.006
 
-[sub_resource type="Animation" id="Pulse"]
+[sub_resource type="Animation" id="pulse"]
 resource_name = "pulse"
-length = 3.0
+length = 3
 loop_mode = 1
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("EmergencyRed:light_energy")
+tracks/0/path = NodePath("Lights/EmergencyRed:light_energy")
 tracks/0/interp = 2
 tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0, 1.5, 3),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [0.3, 4.0, 0.3]
+"values": [0.1, 0.8, 0.1]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("EmergencyRedCorridor:light_energy")
+tracks/1/path = NodePath("Lights/EmergencyRedCorridor:light_energy")
 tracks/1/interp = 2
 tracks/1/loop_wrap = true
 tracks/1/keys = {
 "times": PackedFloat32Array(0, 1.5, 3),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [4.0, 0.3, 4.0]
+"values": [1.4, 0.15, 1.4]
 }
-
 tracks/2/type = "value"
 tracks/2/imported = false
 tracks/2/enabled = true
-tracks/2/path = NodePath("EmergencyRedHall:light_energy")
+tracks/2/path = NodePath("Lights/EmergencyRedHall:light_energy")
 tracks/2/interp = 2
 tracks/2/loop_wrap = true
 tracks/2/keys = {
 "times": PackedFloat32Array(0, 1.5, 3),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [0.3, 3.5, 0.3]
+"values": [0.1, 1.0, 0.1]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Lights/GrilleBayRed:light_energy")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 1.5, 3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.5, 0.1, 0.5]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Lights/VaultDoorRed:light_energy")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 1.5, 3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.9, 0.1, 0.9]
 }
 
 [sub_resource type="AnimationLibrary" id="Lib"]
 _data = {
-"pulse": SubResource("Pulse")
+"pulse": SubResource("pulse")
 }
 
 [node name="Ch01LabEnv" type="Node3D"]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." groups=["quality_fog"]]
 environment = SubResource("Env")
 
 [node name="Lights" type="Node3D" parent="."]
 
-[node name="KeyRoom" type="OmniLight3D" parent="Lights"]
+[node name="KeyRoom" type="OmniLight3D" parent="Lights" groups=["shadow_lights"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
-light_color = Color(0.45, 0.65, 1, 1)
-light_energy = 2
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 1.6
 shadow_enabled = true
 omni_range = 18
 
 [node name="KeyRoomW" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.4, 4)
-light_color = Color(0.45, 0.65, 1, 1)
-light_energy = 1
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 0.8
 omni_range = 10
 
 [node name="KeyRoomE" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.4, 4)
-light_color = Color(0.45, 0.65, 1, 1)
-light_energy = 1
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 0.8
 omni_range = 10
 
 [node name="KeyRoomN" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -5)
-light_color = Color(0.45, 0.65, 1, 1)
-light_energy = 1
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 0.8
 omni_range = 10
 
 [node name="KeyCorridor1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, -13)
-light_color = Color(0.45, 0.65, 1, 1)
-light_energy = 1.2
-omni_range = 10
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 1
+omni_range = 9
 
 [node name="KeyCorridor2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, -24)
-light_color = Color(0.45, 0.65, 1, 1)
-light_energy = 1
-omni_range = 10
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 0.8
+omni_range = 9
 
 [node name="EmergencyRed" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, -6)
-light_color = Color(1, 0.08, 0.05, 1)
-light_energy = 0.3
-omni_range = 12
+light_color = Color(0.9, 0.03, 0.03, 1)
+light_energy = 0.8
+omni_range = 8
 
 [node name="EmergencyRedCorridor" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -21)
-light_color = Color(1, 0.08, 0.05, 1)
-light_energy = 4
-omni_range = 9
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -21)
+light_color = Color(0.9, 0.03, 0.03, 1)
+light_energy = 1.4
+omni_range = 7
 
 [node name="KeyHallW" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 5.4, -38)
-light_color = Color(0.45, 0.65, 1, 1)
-light_energy = 2.4
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 2
 omni_range = 16
 
 [node name="KeyHallE" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.4, -38)
-light_color = Color(0.45, 0.65, 1, 1)
-light_energy = 2.4
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 2
 omni_range = 16
 
-[node name="KeyHallS" type="OmniLight3D" parent="Lights"]
+[node name="KeyHallS" type="OmniLight3D" parent="Lights" groups=["shadow_lights"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, -50)
-light_color = Color(0.45, 0.65, 1, 1)
-light_energy = 2.4
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 2
 shadow_enabled = true
 omni_range = 18
 
 [node name="KeyHallSW" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 5.4, -55)
-light_color = Color(0.45, 0.65, 1, 1)
-light_energy = 1.6
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 1.3
 omni_range = 12
 
 [node name="KeyHallSE" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 5.4, -55)
-light_color = Color(0.45, 0.65, 1, 1)
-light_energy = 1.6
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 1.3
 omni_range = 12
 
 [node name="EmergencyRedHall" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.0, -44)
-light_color = Color(1, 0.08, 0.05, 1)
-light_energy = 0.3
-omni_range = 16
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -44)
+light_color = Color(0.9, 0.03, 0.03, 1)
+light_energy = 1
+omni_range = 14
 
 [node name="AmberHall1" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2.0, -33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2, -33)
 light_color = Color(1, 0.62, 0.25, 1)
-light_energy = 1
+light_energy = 0.7
 omni_range = 7
 
 [node name="AmberHall2" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.0, -47)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, -47)
 light_color = Color(1, 0.62, 0.25, 1)
-light_energy = 1
+light_energy = 0.7
 omni_range = 7
 
 [node name="AmberHall3" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2.0, -57)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2, -57)
 light_color = Color(1, 0.62, 0.25, 1)
-light_energy = 1
+light_energy = 0.7
 omni_range = 7
 
-[node name="EndOverhead" type="OmniLight3D" parent="Lights"]
+[node name="EndOverhead" type="OmniLight3D" parent="Lights" groups=["shadow_lights"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, -65)
 light_color = Color(0.7, 0.85, 1, 1)
-light_energy = 2.4
+light_energy = 2
 shadow_enabled = true
 omni_range = 10
 
 [node name="EndFill" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -62)
-light_color = Color(0.45, 0.65, 1, 1)
-light_energy = 0.5
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 0.4
 omni_range = 8
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="Lights"]
-root_node = NodePath("..")
+[node name="GrilleBayKey" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3, -18)
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 0.7
+omni_range = 6
+
+[node name="GrilleBayRed" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, -18)
+light_color = Color(0.9, 0.03, 0.03, 1)
+light_energy = 0.5
+omni_range = 4
+
+[node name="RecordsKey" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 3, -23)
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 1.1
+omni_range = 8
+
+[node name="OfficeAKey" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 3, -21)
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 0.7
+omni_range = 6
+
+[node name="OfficeBKey" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 3, -25)
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 0.7
+omni_range = 6
+
+[node name="RecordsLamp" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.3, -25.5)
+light_color = Color(1, 0.62, 0.25, 1)
+light_energy = 0.6
+omni_range = 4
+
+[node name="VaultKey" type="OmniLight3D" parent="Lights" groups=["shadow_lights"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -74)
+light_color = Color(0.6, 0.8, 1, 1)
+light_energy = 1.6
+shadow_enabled = true
+omni_range = 9
+
+[node name="KeypadGlow" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.6, -76.6)
+light_color = Color(0.55, 0.9, 1, 1)
+light_energy = 0.5
+omni_range = 2.5
+
+[node name="VaultDoorRed" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -77.2)
+light_color = Color(0.9, 0.03, 0.03, 1)
+light_energy = 0.9
+omni_range = 5
+
+[node name="LandingKey" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -81)
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 0.6
+omni_range = 6
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
 "": SubResource("Lib")
 }
 autoplay = "pulse"
+
+[node name="MusicZone" type="Node" parent="."]
+script = ExtResource("zone")
+explore = ExtResource("ex")
+combat = ExtResource("co")
+ambience = ExtResource("am")
+

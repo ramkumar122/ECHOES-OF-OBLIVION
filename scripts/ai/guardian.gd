@@ -3,8 +3,12 @@ extends CharacterBody3D
 
 const Logic := preload("res://scripts/ai/guardian_logic.gd")
 const Dmg := preload("res://scripts/combat/damage.gd")
+const Sfx := preload("res://scripts/gameplay/sfx.gd")
 const S := Logic.S
 const A := Logic.A
+
+const SND := "res://assets/audio/sfx/"
+const STEP_EVERY := 0.7
 
 signal defeated
 
@@ -21,11 +25,17 @@ var _beam_yaw := 0.0
 var _beam_hit := false
 var _rush_dir := Vector3.ZERO
 var _rush_hit := false
+var _clip := ""
+var _step_t := 0.0
+var _weak_marker: Node3D
+var _beam_origin: Node3D
+var _anim: AnimationPlayer
 
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _light: OmniLight3D = $StateLight
 @onready var _beam: MeshInstance3D = $Beam
 @onready var _model: Node3D = $Model
+@onready var _glow: OmniLight3D = $WeakPoint/CoreGlow
 
 func _ready() -> void:
 	display_name = tuning.display_name
@@ -34,10 +44,15 @@ func _ready() -> void:
 	logic.attack_started.connect(_on_attack_started)
 	logic.defeated.connect(_on_defeated)
 	$WeakPoint.boss = self
+	_anim = _model.find_child("AnimationPlayer", true, false)
+	_weak_marker = _model.find_child("WeakPoint", true, false)
+	_beam_origin = _model.find_child("BeamOrigin", true, false)
 	if defeated_flag != "" and GameState.get_flag(defeated_flag):
 		logic.force_defeated()
 		_collapse()
+		_play(true)
 	_apply_light()
+	_play()
 
 func activate() -> void:
 	logic.activate()
@@ -51,10 +66,11 @@ func is_defeated() -> bool:
 ## Retry: back to full health and dormant.
 func reset() -> void:
 	logic.reset()
-	_model.rotation = Vector3.ZERO
 	collision_layer = 4
 	$WeakPoint.collision_layer = 4
 	_apply_light()
+	_clip = ""
+	_play()
 
 func take_damage(base: float, _source: Node = null) -> void:
 	logic.hurt(Dmg.compute(base, logic.armor()))
@@ -65,6 +81,13 @@ func take_weak_damage(base: float, _source: Node = null) -> void:
 func _physics_process(dt: float) -> void:
 	logic.tick(dt)
 	_beam.visible = false
+	_play()
+	if _weak_marker: # the collider follows the animated core
+		$WeakPoint.global_position = _weak_marker.global_position
+	_step_t -= dt
+	if _clip == "walk" and _step_t <= 0.0:
+		_step_t = STEP_EVERY
+		_sfx("guardian_step")
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player == null:
 		return
@@ -73,6 +96,23 @@ func _physics_process(dt: float) -> void:
 			_act(dt, player)
 		S.ACTIVATING:
 			_face(player.global_position, dt)
+
+## Clip follows state (guardian_logic.clip); the clip is stretched to the logic's timing.
+func _play(snap_to_end := false) -> void:
+	if _anim == null:
+		return
+	var c: String = logic.clip(velocity.length() > 0.1)
+	if c == _clip and not snap_to_end:
+		return
+	_clip = c
+	var secs: float = logic.clip_seconds()
+	_anim.speed_scale = _anim.get_animation(c).length / secs if secs > 0.0 else 1.0
+	_anim.play(c)
+	if snap_to_end:
+		_anim.seek(_anim.get_animation(c).length, true)
+
+func _sfx(sound: String) -> void:
+	Sfx.play_at(self, load(SND + sound + ".wav"))
 
 func _act(dt: float, player: Node3D) -> void:
 	velocity = Vector3.ZERO
@@ -118,8 +158,9 @@ func _sweep(player: Node3D) -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if hit:
 		to = hit.position
-	_beam.global_transform = Transform3D(Basis.looking_at(to - from, Vector3.UP), from.lerp(to, 0.5))
-	_beam.scale = Vector3(1, 1, from.distance_to(to))
+	var muzzle: Vector3 = _beam_origin.global_position if _beam_origin else from # visual only; damage stays waist height
+	_beam.global_transform = Transform3D(Basis.looking_at(to - muzzle, Vector3.UP), muzzle.lerp(to, 0.5))
+	_beam.scale = Vector3(1, 1, muzzle.distance_to(to))
 	_beam.visible = true
 	if _beam_hit or not player.has_method("take_damage"):
 		return
@@ -137,6 +178,7 @@ func _face(pos: Vector3, dt: float) -> void:
 		rotation.y = lerp_angle(rotation.y, atan2(-d.x, -d.z), minf(1.0, tuning.turn_speed * dt))
 
 func _on_attack_started(a: int) -> void:
+	_sfx({A.BEAM_CHARGE: "guardian_beam_charge", A.RUSH_CHARGE: "guardian_beam_charge", A.BEAM_SWEEP: "guardian_beam", A.RUSH: "guardian_charge"}[a])
 	if a == A.RUSH_CHARGE:
 		_light.light_color = Color(1, 0.4, 0.1)
 
@@ -144,21 +186,24 @@ func _on_state_changed(_old: int, _new: int) -> void:
 	_apply_light()
 	if _new == S.STAGGER:
 		velocity = Vector3.ZERO
+		_sfx("guardian_hurt")
 
 func _on_defeated() -> void:
 	if defeated_flag != "":
 		GameState.set_flag(defeated_flag)
 	_collapse()
+	_sfx("guardian_destroyed")
 	defeated.emit()
 
 func _collapse() -> void:
 	velocity = Vector3.ZERO
 	collision_layer = 0 # inert: not targetable, not an enemy hit
 	$WeakPoint.collision_layer = 0
-	_model.rotation.x = deg_to_rad(-80.0)
 	_apply_light()
 
 func _apply_light() -> void:
 	_light.visible = logic.state != S.DEFEATED
+	_glow.visible = logic.state != S.DEFEATED
+	_glow.light_energy = 3.5 if logic.state == S.STAGGER else 1.2 # brighter while exposed
 	_light.light_energy = 1.0
 	_light.light_color = {S.DORMANT: Color(0.2, 0.5, 1.0), S.STAGGER: Color(1, 1, 0.3)}.get(logic.state, Color(1, 0.1, 0.1))

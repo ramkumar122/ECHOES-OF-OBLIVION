@@ -13,3 +13,8 @@ All ART-6 models, animations and the residue ghost shader are original (Blender 
 
 ## ART-5 props
 All ART-5 props and assets/materials/ch01_props/*.tres are original (Blender scripts in tools/asset_generation/blender/props/); the only third-party content they reference is the ambientCG CC0 textures already listed under ART-3. No attribution required.
+
+## ART-9 realistic human characters (assets/characters/kael, assets/characters/staff)
+- MakeHuman system assets (skins, eyes, eyebrows, eyelashes, hair, clothes, shoes, and the MPFB2 base mesh/targets): CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/ (released by the MakeHuman community / Data Collection AB, Joel Palmius, Jonas Hauquier; asset-pack page https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html). No attribution is required; credited here as a courtesy. Several textures carry a small "makehuman.org" watermark in unused UV areas.
+- Quaternius Universal Animation Library [Standard] (animation clips, retargeted): CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/ (license file in the download; https://quaternius.com). No attribution required; credit: Quaternius.
+- MPFB2 add-on (GPL-3.0-or-later) is used only as a build tool; none of its code ships in the game.

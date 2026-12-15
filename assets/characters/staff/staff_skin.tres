@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/characters/staff/staff_skin_d.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/characters/staff/staff_skin_n.png" id="2"]
+
+[resource]
+resource_name = "staff_skin"
+albedo_texture = ExtResource("1")
+roughness = 0.55
+normal_enabled = true
+normal_texture = ExtResource("2")
+normal_scale = 0.35
+subsurf_scatter_enabled = true
+subsurf_scatter_strength = 0.3
+subsurf_scatter_skin_mode = true

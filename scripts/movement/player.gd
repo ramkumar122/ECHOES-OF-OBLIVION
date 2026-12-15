@@ -2,6 +2,8 @@ extends CharacterBody3D
 ## Third-person player: camera-relative move, sprint/stamina, coyote+buffered jump, crouch toggle.
 
 const Stamina := preload("res://scripts/movement/stamina.gd")
+const PlayerAnim := preload("res://scripts/movement/player_anim.gd")
+const SIDEARM := preload("res://assets/weapons/sidearm/sidearm.tscn")
 const Pistol := preload("res://scripts/combat/pistol.gd")
 const EchoVision := preload("res://scripts/abilities/echo_vision.gd")
 const HIGHLIGHT := preload("res://assets/shaders/echo_highlight.gdshader")
@@ -38,6 +40,15 @@ var _highlight_mat: ShaderMaterial
 var _screen: ColorRect
 var _coyote := 0.0
 var _buffer := 0.0
+var anim ## PlayerAnim (AnimationTree wrapper)
+var _weapon: Node3D
+var _flash: Node3D
+var _flash_t := 0.0
+var _implant: StandardMaterial3D
+var _stride := 0.0
+var _step_idx := 0
+var _air_time := 0.0
+var _sfx_players := {}
 
 func _ready() -> void:
 	stamina = Stamina.new(tuning)
@@ -61,7 +72,58 @@ func _ready() -> void:
 	layer.add_child(_screen)
 	add_child(layer)
 	_apply_crouch()
+	_build_presentation()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _build_presentation() -> void:
+	var kael: Node = model.get_node("Kael")
+	anim = PlayerAnim.new(kael, kael.find_child("AnimationPlayer", true, false), tuning)
+	_weapon = SIDEARM.instantiate()
+	_weapon.visible = false
+	kael.find_child("Grip", true, false).add_child(_weapon)
+	_flash = Node3D.new()
+	var light := OmniLight3D.new()
+	light.light_color = Color(0.4, 0.9, 1.0)
+	light.omni_range = 3.0
+	_flash.add_child(light)
+	var m := MeshInstance3D.new()
+	m.mesh = SphereMesh.new()
+	m.mesh.radius = 0.04
+	m.mesh.height = 0.08
+	m.material_override = StandardMaterial3D.new()
+	m.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.material_override.albedo_color = Color(0.6, 1.0, 1.0)
+	_flash.add_child(m)
+	_flash.visible = false
+	_weapon.find_child("Muzzle", true, false).add_child(_flash)
+	_implant = (kael.find_child("ImplantPort", true, false) as MeshInstance3D).get_active_material(0).duplicate()
+	(kael.find_child("ImplantPort", true, false) as MeshInstance3D).material_override = _implant
+
+func _sfx(n: String, db := 0.0) -> void:
+	var p: AudioStreamPlayer = _sfx_players.get(n)
+	if p == null:
+		p = AudioStreamPlayer.new()
+		p.stream = load("res://assets/audio/sfx/%s.wav" % n)
+		p.bus = "SFX"
+		add_child(p)
+		_sfx_players[n] = p
+	p.volume_db = db
+	p.play()
+
+## Animation, weapon visibility, flash and footsteps; reads last frame's motion.
+func _present(delta: float) -> void:
+	_weapon.visible = has_weapon()
+	_flash_t = maxf(_flash_t - delta, 0.0)
+	_flash.visible = _flash_t > 0.0
+	var speed := Vector2(velocity.x, velocity.z).length()
+	_air_time = 0.0 if is_on_floor() else _air_time + delta
+	anim.update(delta, _air_time > tuning.coyote_time, velocity.y, crouching, _dead, speed)
+	if is_on_floor() and speed > 1.0 and not _dead:
+		_stride += speed * delta
+		if _stride >= tuning.footstep_stride:
+			_stride = 0.0
+			_step_idx = (_step_idx + 1) % 4
+			_sfx("footstep_%02d" % (_step_idx + 1), tuning.crouch_step_db if crouching else 0.0)
 
 ## Cinematics/menus lock input; gravity still applies.
 func set_controls_enabled(on: bool) -> void:
@@ -87,6 +149,9 @@ func take_damage(base: float, _source: Node = null) -> void:
 	health_changed.emit(health, max_health)
 	if health <= 0.0:
 		_die()
+	else:
+		_sfx("player_hurt")
+		anim.trigger(&"hit", tuning.hit_anim_time)
 
 func _die() -> void:
 	if _dead:
@@ -98,6 +163,7 @@ func _die() -> void:
 	if echo_vision.active:
 		_toggle_echo()
 	_set_prompt("")
+	_sfx("player_death")
 	died.emit()
 
 func _noise(radius: float) -> void:
@@ -148,6 +214,8 @@ func _interact() -> void:
 	if _target == null or not is_instance_valid(_target):
 		return
 	if _target.is_in_group("enemy"):
+		anim.trigger(&"takedown", 99.0)
+		_sfx("takedown")
 		_target.take_down()
 	else:
 		_target.interact(self)
@@ -155,13 +223,18 @@ func _interact() -> void:
 
 func _shoot() -> void:
 	if not pistol.fire():
+		if has_weapon() and not pistol.reloading and pistol.mag() <= 0:
+			_sfx("pistol_empty")
 		return
+	_sfx("pistol_fire")
+	_flash_t = tuning.muzzle_flash_time
 	var cam: Camera3D = $CameraPivot/SpringArm3D/Camera3D
 	var from := cam.global_position
 	var q := PhysicsRayQueryParameters3D.create(from, from - cam.global_basis.z * weapon_stats.weapon_range, weapon_stats.hit_mask, [get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if hit and hit.collider.has_method("take_damage"):
 		hit.collider.take_damage(weapon_stats.damage, self)
+		_sfx("hit_confirm")
 	_noise(weapon_stats.noise_radius)
 
 func _toggle_echo() -> void:
@@ -170,6 +243,10 @@ func _toggle_echo() -> void:
 	_apply_echo(echo_vision.active)
 
 func _apply_echo(on: bool) -> void:
+	_sfx("echo_on" if on else "echo_off")
+	_implant.emission_enabled = on
+	_implant.emission = tuning.implant_glow_color
+	_implant.emission_energy_multiplier = tuning.implant_glow_energy
 	_screen.visible = on
 	for n in get_tree().get_nodes_in_group("echo_visible"):
 		for m in n.find_children("*", "MeshInstance3D", true, false):
@@ -202,10 +279,10 @@ func _apply_crouch() -> void:
 	shape.shape.height = h
 	shape.shape.radius = tuning.radius
 	shape.position.y = h * 0.5
-	model.scale.y = h / tuning.stand_height
 	pivot.position.y = tuning.crouch_eye_height if crouching else tuning.eye_height
 
 func _physics_process(delta: float) -> void:
+	_present(delta)
 	if _dead:
 		velocity.x = 0.0
 		velocity.z = 0.0
@@ -230,7 +307,8 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("echo_vision"):
 		_toggle_echo()
 	if Input.is_action_just_pressed("reload"):
-		pistol.start_reload()
+		if pistol.start_reload():
+			_sfx("pistol_reload")
 	if Input.is_action_just_pressed("fire") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_shoot()
 	_poll -= delta
@@ -278,6 +356,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if is_on_floor() and not _was_on_floor and _fall_speed > tuning.land_noise_speed:
 		_noise(tuning.land_noise_radius)
+		_sfx("land")
+		anim.trigger(&"land", tuning.land_anim_time)
 	_was_on_floor = is_on_floor()
 	_step -= delta
 	if sprinting and is_on_floor() and _step <= 0.0:

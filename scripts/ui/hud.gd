@@ -41,6 +41,7 @@ func _ready() -> void:
 	GameState.flag_changed.connect(func(_n, _v): _refresh_objective())
 	GameState.inventory_changed.connect(func(_i, _c): _refresh_objective())
 	_refresh_objective()
+	UiSound.wire(self)
 	%Retry.pressed.connect(func(): Flow.retry(get_tree()))
 	%QuitMenu.pressed.connect(func(): Flow.to_menu(get_tree()))
 
@@ -99,7 +100,7 @@ func _update_extras(delta: float) -> void:
 			countdown.show()
 			break
 	var boss := get_tree().get_first_node_in_group("boss")
-	boss_bar.visible = boss != null and boss.health > 0.0
+	boss_bar.visible = boss != null and boss.health > 0.0 and boss.is_alerted() # not while dormant or after defeat
 	if boss_bar.visible:
 		%BossName.text = boss.display_name
 		%BossHealth.max_value = boss.max_health

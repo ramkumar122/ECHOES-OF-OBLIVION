@@ -15,6 +15,8 @@ var phase2_seen := false
 @onready var cinematic: Node = $EndingCinematic
 
 func _ready() -> void:
+	for b in $Gate.find_children("*", "StaticBody3D", true, false):
+		b.queue_free() # the prop's -col covers only half the gate; the Gate node has the full box
 	guardian.defeated.connect(_on_defeated)
 	$Player.died.connect(_on_player_died)
 	$GuardianTrigger.body_entered.connect(func(b): if b.is_in_group("player"): start_fight())

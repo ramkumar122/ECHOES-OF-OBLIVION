@@ -109,11 +109,11 @@ func test_door_open_and_close() -> void:
 	tree.root.add_child(d)
 	gs.set_flag("o")
 	check(d.is_open and d.collision_layer == 0, "open lets you through")
-	await _frames(15, false)
+	await tree.create_timer(0.3).timeout # tween runs on real time; headless frames can be < 1 ms
 	check(absf(d.position.y + 3.1) < 0.01, "slid down")
 	d.close()
 	check(not d.is_open and d.collision_layer == 1, "closed door blocks again")
-	await _frames(15, false)
+	await tree.create_timer(0.3).timeout # tween runs on real time; headless frames can be < 1 ms
 	check(absf(d.position.y) < 0.01, "slid back up")
 	gs.set_flag("o", false)
 	gs.set_flag("o")

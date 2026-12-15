@@ -8,3 +8,4 @@ native/bin/
 .DS_Store
 .claude/settings.local.json
 .claude/skills/
+__pycache__/

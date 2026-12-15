@@ -10,4 +10,5 @@ static func retry(tree: SceneTree) -> void:
 static func to_menu(tree: SceneTree) -> void:
 	tree.paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Music.stop_all() # the menu zone starts its own track
 	tree.change_scene_to_file("res://scenes/ui/main_menu.tscn")

@@ -11,4 +11,5 @@ func _ready() -> void:
 		get_tree().change_scene_to_file("res://scenes/chapters/ch01_lab/ch01_lab.tscn"))
 	cont.pressed.connect(func(): cont.disabled = not GameState.load_game())
 	%Exit.pressed.connect(get_tree().quit)
+	UiSound.wire(self)
 	(cont if not cont.disabled else new_game).grab_focus()

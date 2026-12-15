@@ -6,12 +6,14 @@ const Flow := preload("res://scripts/ui/flow.gd")
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
+	UiSound.wire(self)
 	%Resume.pressed.connect(toggle)
 	%Restart.pressed.connect(func(): Flow.retry(get_tree()))
 	%ToMenu.pressed.connect(func(): Flow.to_menu(get_tree()))
 
 func toggle() -> bool:
 	if visible:
+		UiSound.play(get_tree(), "ui_back")
 		hide()
 		get_tree().paused = false
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

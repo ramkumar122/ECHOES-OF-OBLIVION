@@ -30,6 +30,30 @@ func armor() -> float:
 func speed() -> float:
 	return t.walk_speed_p2 if phase2 else t.walk_speed
 
+## Animation clip for the current state (clips come from guardian_model.tscn).
+func clip(moving: bool) -> String:
+	match state:
+		S.DORMANT: return "dormant"
+		S.ACTIVATING: return "activate"
+		S.STAGGER: return "stagger"
+		S.DEFEATED: return "death"
+	match attack:
+		A.BEAM_CHARGE, A.RUSH_CHARGE: return "beam_charge"
+		A.BEAM_SWEEP: return "beam"
+		A.RUSH: return "charge"
+	return "walk" if moving else "idle"
+
+## How long the logic stays in the current clip's phase; 0 = play at natural speed.
+func clip_seconds() -> float:
+	match state:
+		S.ACTIVATING: return t.activate_time
+		S.STAGGER: return t.stagger_time
+	match attack:
+		A.BEAM_CHARGE: return t.beam_charge
+		A.BEAM_SWEEP: return t.beam_sweep
+		A.RUSH_CHARGE: return t.rush_charge
+	return 0.0
+
 func activate() -> void:
 	if state == S.DORMANT:
 		_enter(S.ACTIVATING)

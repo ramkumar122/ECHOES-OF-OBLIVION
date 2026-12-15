@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/ch01/skyline/skyline_facade_B_albedo.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environments/ch01/skyline/skyline_facade_B_rough.png" id="2"]
+
+[resource]
+resource_name = "skyline_tower_B"
+albedo_texture = ExtResource("1")
+metallic = 0.25
+metallic_specular = 0.6
+roughness_texture = ExtResource("2")
+uv1_scale = Vector3(0.0833333, 0.0925926, 1)

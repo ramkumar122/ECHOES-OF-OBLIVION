@@ -172,3 +172,32 @@ func test_sequences_exist() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://resources/dialogues/ch01.json"))
 	for s in ["breaker_1", "breaker_2", "power_restored", "lockdown", "lift_ride", "brenn_log"]:
 		check(d.sequences.has(s), "sequence " + s)
+
+func test_breaker_panels_animate_and_props_have_no_moving_collision() -> void:
+	await _begin()
+	var ap: AnimationPlayer = g.get_node("Breaker1/Panel/AnimationPlayer")
+	check(not ap.is_playing(), "panel idle before use")
+	g.get_node("Breaker1").interact(null)
+	check(ap.current_animation == "on", "panel plays `on` when the breaker is thrown")
+	check(g.get_node("Lift/Model").find_children("*", "CollisionObject3D", true, false).is_empty(), "cage prop collision stripped (lift body owns it)")
+	g.queue_free()
+	await tree.process_frame
+	await _load()
+	check(g.get_node("Breaker1/Panel/Model/breaker_panel/LightOn").visible and not g.get_node("Breaker1/Panel/Model/breaker_panel/LightOff").visible, "panel stays on after reload")
+	await _end()
+
+func test_env_lockdown_animation_stops_on_escape() -> void:
+	await _begin()
+	var a := g.get_node_or_null("Env/Lockdown") as AnimationPlayer
+	if a == null:
+		await _end()
+		return
+	a.play("lockdown")
+	gs.set_flag("ch01_lockdown_escaped")
+	check(not a.is_playing(), "env lockdown animation stops on escape")
+	g.queue_free()
+	await tree.process_frame
+	await _load() # loaded with the flag already set
+	a = g.get_node("Env/Lockdown")
+	check(not a.is_playing(), "not playing when loaded after the escape")
+	await _end()

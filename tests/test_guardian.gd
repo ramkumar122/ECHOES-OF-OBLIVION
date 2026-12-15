@@ -135,3 +135,53 @@ func test_scene_hits_and_flag() -> void:
 	retry.queue_free()
 	await tree.process_frame
 	gs.new_game()
+
+func test_clip_follows_state() -> void:
+	var l = Logic.new(load(TUNING))
+	check(l.clip(false) == "dormant", "dormant clip")
+	l.activate()
+	check(l.clip(false) == "activate" and is_equal_approx(l.clip_seconds(), l.t.activate_time), "activate clip stretched to activate_time")
+	_run(l, l.t.activate_time + 0.1)
+	check(l.clip(false) == "idle" and l.clip(true) == "walk", "idle / walk when free")
+	check(_until(l, A.BEAM_CHARGE) and l.clip(true) == "beam_charge" and is_equal_approx(l.clip_seconds(), l.t.beam_charge), "telegraph clip lasts the charge time")
+	check(_until(l, A.BEAM_SWEEP) and l.clip(true) == "beam", "beam clip during the sweep")
+	l.hurt(l.t.max_health * 0.5)
+	check(_until(l, A.RUSH_CHARGE) and _until(l, A.RUSH) and l.clip(true) == "charge", "charge clip during the rush")
+	l.wall_hit()
+	check(l.clip(false) == "stagger" and is_equal_approx(l.clip_seconds(), l.t.stagger_time), "stagger clip")
+	l.hurt(99999.0)
+	check(l.clip(false) == "death", "death clip")
+
+func test_fight_length_estimate() -> void:
+	# Assumed player: sustained pistol rate (6 shots / (6*0.35 + 1.6) s), firing 40 % of the time, hits the body;
+	# every phase-2 stagger window lands a weak-point volley. Playtest still decides; this guards the numbers.
+	var t = load(TUNING)
+	var w = load("res://resources/weapons/energy_pistol.tres")
+	var rate: float = w.mag_size / (w.mag_size * w.fire_interval + w.reload_time) * 0.4
+	var half: float = t.max_health * t.phase2_threshold
+	var p1: float = half / (Dmg.compute(w.damage, t.armor) * rate)
+	var cycle: float = 2.0 * t.cooldown_p2 + t.beam_charge + t.beam_sweep + t.rush_charge + t.rush_max_time * 0.5 + t.stagger_time
+	var per_cycle: float = Dmg.compute(w.damage * t.weak_mult, 0.0) * minf(w.mag_size, t.stagger_time / w.fire_interval) * 0.5 \
+		+ Dmg.compute(w.damage, t.stagger_armor) * rate * (cycle - t.stagger_time)
+	var best: float = p1 + half / per_cycle * cycle
+	var worst: float = p1 + half / (Dmg.compute(w.damage, t.armor) * rate) # no stagger exploited
+	check(best >= 150.0 and worst <= 330.0, "fight about 3-5 min (best %.0f s, worst %.0f s)" % [best, worst])
+	check(t.beam_charge >= 1.0 and t.rush_charge >= 1.0, "every attack telegraphed >= 1 s")
+
+func test_model_clips_markers_and_weak_collider() -> void:
+	var g = (load(SCENE) as PackedScene).instantiate()
+	tree.root.add_child(g)
+	for i in 3:
+		await tree.physics_frame
+	var ap: AnimationPlayer = g.get_node("Model").find_child("AnimationPlayer", true, false)
+	for c in ["dormant", "activate", "idle", "walk", "beam_charge", "beam", "charge", "stagger", "death"]:
+		check(ap.has_animation(c), "model clip " + c)
+	check(ap.current_animation == "dormant", "plays dormant at start")
+	var marker: Node3D = g.get_node("Model").find_child("WeakPoint", true, false)
+	check(marker != null and g.get_node("Model").find_child("BeamOrigin", true, false) != null, "markers exist")
+	check(g.get_node("WeakPoint").global_position.distance_to(marker.global_position) < 0.01, "weak collider sits on the animated marker")
+	g.activate()
+	await tree.physics_frame
+	check(ap.current_animation == "activate", "activate clip plays on activation")
+	g.queue_free()
+	await tree.process_frame
